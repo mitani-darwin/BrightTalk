@@ -1,9 +1,9 @@
 class BookmarksController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_post, only: [:create, :destroy]
+  before_action :set_post, only: [ :create, :destroy ]
 
   def index
-    @bookmarks = current_user.bookmarks.includes(post: [:user, :category, :tags, :likes, :bookmarks]).order(created_at: :desc)
+    @bookmarks = current_user.bookmarks.includes(post: [ :user, :category, :tags, :likes, :bookmarks ]).order(created_at: :desc)
     @posts = @bookmarks.map(&:post).compact
   end
 

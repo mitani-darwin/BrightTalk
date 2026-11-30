@@ -36,7 +36,7 @@ Rails.application.configure do
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [
-    ->(_req) { Time.current.strftime("%Y-%m-%d %H:%M:%S") }, # 日時
+    ->(_req) { Time.current.strftime("%Y-%m-%d %H:%M:%S") } # 日時
   ]
   config.logger   = ActiveSupport::TaggedLogging.logger(STDOUT)
 
@@ -108,8 +108,8 @@ Rails.application.configure do
 
   config.active_storage.variant_processor = :mini_magick
   config.active_storage.video_preview_arguments = {
-    input_options: ["-ss", "00:00:01.000"],
-    output_options: ["-vframes", "1"]
+    input_options: [ "-ss", "00:00:01.000" ],
+    output_options: [ "-vframes", "1" ]
   }
 
   config.public_file_server.enabled = true

@@ -56,7 +56,7 @@ class UpdateProgressModalSimpleTest < ApplicationSystemTestCase
     # コンソールエラーがログに記録されていることを確認
     logs = page.driver.browser.logs.get(:browser)
     warning_logs = logs.select { |log| log.message.include?("Required elements not found") }
-    
+
     # 警告ログが存在することを確認（関数が適切にエラーハンドリングしていることの証拠）
     assert warning_logs.any?, "Should handle missing elements gracefully"
   end
@@ -100,9 +100,9 @@ class UpdateProgressModalSimpleTest < ApplicationSystemTestCase
     HTML
 
     # 一時ファイルとして保存
-    temp_file = Rails.root.join('tmp', 'test_modal.html')
+    temp_file = Rails.root.join("tmp", "test_modal.html")
     File.write(temp_file, test_html)
-    
+
     # ファイルURLとして訪問
     visit "file://#{temp_file}"
   end

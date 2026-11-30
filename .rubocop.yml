@@ -6,3 +6,14 @@ inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 # # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
 # Layout/SpaceInsideArrayLiteralBrackets:
 #   Enabled: false
+
+# 継承元・既定の除外設定（vendor など）を残したまま追加する
+inherit_mode:
+  merge:
+    - Exclude
+
+AllCops:
+  Exclude:
+    # 特定の不具合調査のために残された一時スクリプト（`bin/rails test` の対象外。CLAUDE.md 参照）
+    - "test/test_*.rb"
+    - "test/models/test_*.rb"

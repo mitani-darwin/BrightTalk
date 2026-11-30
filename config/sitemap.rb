@@ -1,7 +1,7 @@
 # Set the host name for URL creation
 SitemapGenerator::Sitemap.default_host = "https://brighttalk.example.com"
-SitemapGenerator::Sitemap.public_path = 'tmp/'
-SitemapGenerator::Sitemap.sitemaps_path = 'sitemaps/'
+SitemapGenerator::Sitemap.public_path = "tmp/"
+SitemapGenerator::Sitemap.sitemaps_path = "sitemaps/"
 
 SitemapGenerator::Sitemap.create do
   # Put links creation logic here.
@@ -28,13 +28,13 @@ SitemapGenerator::Sitemap.create do
   #   end
 
   # Add static pages
-  add root_path, priority: 1.0, changefreq: 'daily'
+  add root_path, priority: 1.0, changefreq: "daily"
 
   # Add all published posts
   Post.published_posts.find_each do |post|
-    add post_path(post), 
-        priority: 0.8, 
-        changefreq: 'weekly',
+    add post_path(post),
+        priority: 0.8,
+        changefreq: "weekly",
         lastmod: post.updated_at
   end
 
@@ -42,10 +42,10 @@ SitemapGenerator::Sitemap.create do
   Category.with_posts.find_each do |category|
     add posts_path(category_id: category.id),
         priority: 0.6,
-        changefreq: 'weekly',
+        changefreq: "weekly",
         lastmod: category.updated_at
   end
 
   # Add categories index
-  add categories_path, priority: 0.5, changefreq: 'weekly'
+  add categories_path, priority: 0.5, changefreq: "weekly"
 end

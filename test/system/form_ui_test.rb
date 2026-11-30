@@ -31,13 +31,13 @@ class FormUITest < ApplicationSystemTestCase
   test "画像ファイル選択時にマークダウンリンクが挿入されること" do
     sign_in @user
     visit new_post_path
-    
+
     fill_in "post[title]", with: "画像挿入テスト"
     set_content_editor_value("", cursor: 0)
-    
+
     # Simulate image file selection
     attach_file "post[images][]", Rails.root.join("test", "fixtures", "files", "test_image.jpg")
-    
+
     # Wait for JavaScript to process the file
     assert_markdown_inserted(/!\[test_image\.jpg\]\(attachment:test_image\.jpg\)/)
   end
@@ -45,13 +45,13 @@ class FormUITest < ApplicationSystemTestCase
   test "動画ファイル選択時にマークダウンリンクが挿入されること" do
     sign_in @user
     visit new_post_path
-    
+
     fill_in "post[title]", with: "動画挿入テスト"
     set_content_editor_value("", cursor: 0)
-    
+
     # Simulate video file selection
     attach_file "videoInput", Rails.root.join("test", "fixtures", "files", "test_video.mp4")
-    
+
     # Wait for JavaScript to process the file
     assert_markdown_inserted(/\[test_video\.mp4\]\(attachment:test_video\.mp4\)/)
   end
@@ -77,15 +77,15 @@ class FormUITest < ApplicationSystemTestCase
 
     sign_in @user
     visit edit_post_path(post_with_image)
-    
+
     assert_selector ".insert-existing-image", wait: 10
     set_content_editor_value("")
-    
+
     # Click insert button
     find(".insert-existing-image").click
-    
+
     assert_markdown_inserted(/!\[existing_image\.jpg\]\(attachment:existing_image\.jpg\)/)
-    
+
     # Check for success message
     assert_selector "#dynamicAlerts", text: "挿入しました", wait: 5
   end
@@ -111,15 +111,15 @@ class FormUITest < ApplicationSystemTestCase
 
     sign_in @user
     visit edit_post_path(post_with_video)
-    
+
     assert_selector ".insert-existing-video", wait: 10
     set_content_editor_value("")
-    
+
     # Click insert button
     find(".insert-existing-video").click
-    
+
     assert_markdown_inserted(/\[existing_video\.mp4\]\(attachment:existing_video\.mp4\)/)
-    
+
     # Check for success message
     assert_selector "#dynamicAlerts", text: "挿入しました", wait: 5
   end
@@ -147,22 +147,22 @@ class FormUITest < ApplicationSystemTestCase
 
     sign_in @user
     visit edit_post_path(post_with_image)
-    
+
     # Wait for form to load
     assert_selector ".delete-image-btn", wait: 10
-    
+
     # Mock the confirmation dialog to always return true
     page.execute_script("window.confirm = function() { return true; }")
-    
+
     # Click delete button
     find(".delete-image-btn").click
-    
+
     # Wait for deletion to complete
     sleep 2
-    
+
     # Check that image card was removed from DOM
     assert_no_selector "#image-card-#{attachment_id}", wait: 10
-    
+
     # Check for success message
     assert_selector "#dynamicAlerts", text: "画像「delete_test_image.jpg」を削除しました", wait: 5
   end
@@ -190,22 +190,22 @@ class FormUITest < ApplicationSystemTestCase
 
     sign_in @user
     visit edit_post_path(post_with_video)
-    
+
     # Wait for form to load
     assert_selector ".delete-video-btn", wait: 10
-    
+
     # Mock the confirmation dialog to always return true
     page.execute_script("window.confirm = function() { return true; }")
-    
+
     # Click delete button
     find(".delete-video-btn").click
-    
+
     # Wait for deletion to complete
     sleep 2
-    
+
     # Check that video card was removed from DOM
     assert_no_selector "#video-card-#{attachment_id}", wait: 10
-    
+
     # Check for success message
     assert_selector "#dynamicAlerts", text: "動画「delete_test_video.mp4」を削除しました", wait: 5
   end
@@ -213,19 +213,18 @@ class FormUITest < ApplicationSystemTestCase
   test "マークダウンリンク挿入がカーソル位置で動作すること" do
     sign_in @user
     visit new_post_path
-    
+
     # 「Before\n\n」の直後にカーソルを置く
     set_content_editor_value("Before\n\nAfter", cursor: 8)
-    
+
     # Simulate image file selection
     attach_file "post[images][]", Rails.root.join("test", "fixtures", "files", "test_image.jpg")
-    
+
     # Wait for JavaScript to process
     assert_markdown_inserted(/!\[test_image\.jpg\]\(attachment:test_image\.jpg\)/)
 
     expected_content = "Before\n\n![test_image.jpg](attachment:test_image.jpg)\n\nAfter"
     assert_equal expected_content, content_editor_value
-
   end
 
   private

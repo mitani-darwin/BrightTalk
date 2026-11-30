@@ -125,7 +125,7 @@ class PostsTest < ApplicationSystemTestCase
 
     # タイトルを入力
     fill_in_title_field("自動保存システムテスト")
-    
+
     # 自動保存のトリガーを待機（JavaScriptが自動保存を実行）
     sleep 6 # 自動保存は5秒間隔で実行される
 
@@ -134,10 +134,10 @@ class PostsTest < ApplicationSystemTestCase
 
     # 内容を追加
     fill_in_content_field("自動保存中の投稿内容")
-    
+
     # 再度自動保存を待機
     sleep 6
-    
+
     auto_saved_post = nil
     Timeout.timeout(5) do
       loop do
@@ -218,7 +218,7 @@ class PostsTest < ApplicationSystemTestCase
 
     # 新しい画像をアップロード
     attach_file "post[images][]", Rails.root.join("test", "fixtures", "files", "test_image.jpg")
-    
+
     # アップロード完了を待機
     assert_content_matches(/!\[test_image\.jpg\]\(attachment:test_image\.jpg\)/)
 
@@ -268,7 +268,7 @@ class PostsTest < ApplicationSystemTestCase
     )
     draft2 = Post.create!(
       title: "下書き2",
-      content: "下書き内容2", 
+      content: "下書き内容2",
       user: @user,
       category: @category,
       post_type: post_types(:tutorial),
@@ -309,7 +309,7 @@ class PostsTest < ApplicationSystemTestCase
     # 削除された下書きが表示されていないことを確認
     assert_no_text "下書き1"
     assert_no_text "下書き2"
-    
+
     # 選択されていない下書きは残っていることを確認
     assert_text "下書き3"
   end
