@@ -44,6 +44,15 @@ jobs:
           bin/rails db:migrate
           bin/rails db:fixtures:load
 
+      # システムテストで実際の画面を動かすため、JS（Vite）と CSS（Tailwind）をビルドしておく。
+      # Tailwind をビルドしないと CDN へのフォールバックになり、v4 を扱えずエラーになる。
+      - name: Build frontend assets
+        env:
+          RAILS_ENV: test
+        run: |
+          bin/vite build
+          bin/rails tailwindcss:build
+
       - name: Run JavaScript tests
         run: npm test
 

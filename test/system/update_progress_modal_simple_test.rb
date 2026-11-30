@@ -25,9 +25,8 @@ class UpdateProgressModalSimpleTest < ApplicationSystemTestCase
   test "progress animation updates elements" do
     visit_test_page
 
-    # 初期状態の確認
-    initial_width = page.evaluate_script("document.getElementById('updateProgressBar').style.width")
-    assert_equal "0%", initial_width
+    # 初期状態の確認（幅は w-0 クラスで 0、進捗値は 0）
+    assert_equal "0", page.evaluate_script("document.getElementById('updateProgressBar').getAttribute('aria-valuenow')")
 
     # プログレス開始
     page.execute_script("startUpdateProgress()")
@@ -83,7 +82,11 @@ class UpdateProgressModalSimpleTest < ApplicationSystemTestCase
       <!DOCTYPE html>
       <html>
       <head>
-        <script src="https://cdn.tailwindcss.com?plugins=forms,typography&version=4.1.0"></script>
+        <style>
+          /* モーダルの表示切り替えに使う Tailwind のクラスだけを再現する（外部 CDN に依存しない） */
+          .hidden { display: none; }
+          .flex { display: flex; }
+        </style>
       </head>
       <body class="bg-slate-50">
         #{modal_content}

@@ -29,6 +29,12 @@
       <% if excerpt.present? %>
         <p class="text-sm leading-relaxed text-slate-600"><%= excerpt %></p>
       <% end %>
+      <% if post.respond_to?(:user) && post.user.present? %>
+        <p class="text-xs text-slate-500">
+          <i class="fas fa-user mr-1 text-slate-400"></i>
+          <%= link_to post.user.name, user_posts_path(post.user), class: "font-semibold text-slate-600 transition hover:text-brand-600" %>
+        </p>
+      <% end %>
     </div>
 
     <% tags = post.respond_to?(:tags) ? post.tags : [] %>

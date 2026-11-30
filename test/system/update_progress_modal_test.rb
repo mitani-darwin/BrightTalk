@@ -10,104 +10,58 @@ class UpdateProgressModalTest < ApplicationSystemTestCase
     @post.update!(user: @user)
   end
 
-  test "displays update progress modal on form submission" do
+  test "編集画面に進捗モーダルの要素が非表示で用意されていること" do
     visit edit_post_path(@post)
 
-    # フォーム要素が存在することを確認
     assert_selector "form[data-turbo='false']"
     assert_selector "#updateSubmitBtn"
-    assert_selector "#updateProgressModal"
-
-    # JavaScriptが正しく読み込まれていることを確認
-    page.execute_script("console.log('Testing update progress modal')")
-
-    # 必要な要素が存在することを確認
-    within_frame do
-      assert page.has_css?("#updateProgressModal", visible: false)
-      assert page.has_css?("#updateProgressBar")
-      assert page.has_css?("#updateStatusText")
-      assert page.has_css?("#updateDetails")
-    end
+    assert_selector "#updateProgressModal", visible: :hidden
+    assert_selector "#updateProgressBar", visible: :hidden
+    assert_selector "#updateStatusText", visible: :hidden
+    assert_selector "#updateDetails", visible: :hidden
   end
 
-  test "modal initialization functions work correctly" do
+  test "モーダル関連の関数が定義されていること" do
     visit edit_post_path(@post)
 
-    # JavaScript関数が存在することを確認
-    result = page.evaluate_script("typeof initializeUpdateProgressModal === 'function'")
-    assert_equal true, result
-
-    result = page.evaluate_script("typeof handleUpdateSubmit === 'function'")
-    assert_equal true, result
-
-    result = page.evaluate_script("typeof startUpdateProgress === 'function'")
-    assert_equal true, result
+    assert_equal true, page.evaluate_script("typeof initializeUpdateProgressModal === 'function'")
+    assert_equal true, page.evaluate_script("typeof handleUpdateSubmit === 'function'")
+    assert_equal true, page.evaluate_script("typeof startUpdateProgress === 'function'")
   end
 
-  test "shows modal when update button is clicked" do
+  test "更新ボタンを押すと進捗モーダルが表示されること" do
     visit edit_post_path(@post)
+    fill_in "post[title]", with: "Updated Title"
+    set_content_editor_value("Updated content")
 
-    # タイトルを変更
-    fill_in "post_title", with: "Updated Title"
-    fill_in "post_content", with: "Updated content"
-
-    # 更新ボタンをクリック
+    stub_native_form_submit
     click_button "投稿"
 
-    # モーダルが表示されることを確認（少し待機）
-    sleep 0.5
-    
-    # コンソールログを確認（デバッグ用）
-    logs = page.driver.browser.logs.get(:browser)
-    modal_logs = logs.select { |log| log.message.include?("Update submit button clicked") || 
-                                    log.message.include?("Modal shown") }
-    
-    assert modal_logs.any?, "Modal should trigger console logs"
+    assert_selector "#updateProgressModal", visible: :visible
   end
 
-  test "progress animation works correctly" do
+  test "進捗アニメーションでバーと状態表示が進むこと" do
     visit edit_post_path(@post)
 
-    # プログレスバーの初期状態を確認
-    initial_width = page.evaluate_script("document.getElementById('updateProgressBar').style.width")
-    assert_equal "0%", initial_width
+    assert_equal "0", page.evaluate_script("document.getElementById('updateProgressBar').getAttribute('aria-valuenow')")
 
-    # プログレス関数を直接実行
     page.execute_script("startUpdateProgress()")
 
-    # プログレスが進むまで少し待機
-    sleep 1
-
-    # プログレスバーが更新されていることを確認
-    updated_width = page.evaluate_script("document.getElementById('updateProgressBar').style.width")
-    assert_not_equal "0%", updated_width
-
-    # ステータステキストが更新されていることを確認
-    status_text = page.evaluate_script("document.getElementById('updateStatusText').textContent")
-    assert_not_equal "準備中...", status_text
+    assert_no_selector "#updateStatusText", text: "準備中...", visible: :all, wait: 3
+    width = page.evaluate_script("document.getElementById('updateProgressBar').style.width")
+    assert_not_includes [ "", "0%" ], width
   end
 
-  test "form submission continues even when modal fails" do
+  test "進捗モーダルが無くても更新できること" do
     visit edit_post_path(@post)
+    fill_in "post[title]", with: "Test Title Update"
+    set_content_editor_value("Test content update")
 
-    # タイトルを変更
-    fill_in "post_title", with: "Test Title Update"
-    fill_in "post_content", with: "Test content update"
-
-    # モーダル要素を削除してエラーを発生させる
     page.execute_script("document.getElementById('updateProgressModal').remove()")
-
-    # 更新ボタンをクリック
     click_button "投稿"
 
-    # フォーム送信は継続されるべき
-    # リダイレクトまたは更新完了を確認
-    sleep 2
-    
-    # エラーログが記録されていることを確認
-    logs = page.driver.browser.logs.get(:browser)
-    error_logs = logs.select { |log| log.message.include?("Required elements not found") }
-    
-    assert error_logs.any?, "Should handle missing modal elements gracefully"
+    assert_text "投稿が更新されました"
+    assert_equal "Test Title Update", @post.reload.title
+    assert_equal "Test content update", @post.content
   end
 end
