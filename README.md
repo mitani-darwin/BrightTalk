@@ -57,7 +57,7 @@ Markdown エディタ、動画プレイヤー、Passkeyログインなどを統�
 
 | 分類 | 使用技術 |
 |------|------------|
-| **言語** | Ruby 3.4.4 / JavaScript (ES2023) |
+| **言語** | Ruby 3.4.13 / JavaScript (ES2023) |
 | **フレームワーク** | Ruby on Rails 8.0.2 |
 | **フロントエンド** | Vite + Stimulus + Turbo |
 | **エディタ** | CodeMirror 6 |
@@ -75,7 +75,7 @@ Markdown エディタ、動画プレイヤー、Passkeyログインなどを統�
 ## 📋 動作環境
 
 - macOS または Linux 環境
-- Ruby 3.4.4+
+- Ruby 3.4.13+
 - Node.js LTS（18 以上）
 - Yarn or npm
 - libvips（画像処理用）

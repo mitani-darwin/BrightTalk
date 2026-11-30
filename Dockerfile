@@ -1,10 +1,10 @@
-ARG RUBY_VERSION=3.4.4
+ARG RUBY_VERSION=3.4.13
 ARG TARGETPLATFORM=linux/arm64
 
 # vite 8 は Node.js 20.19 以上が必要。Debian bookworm の apt 版（18 系）では動かないため公式イメージから取得する
 FROM node:22-bookworm-slim AS node
 
-FROM ruby:3.4.4-slim AS base
+FROM ruby:3.4.13-slim AS base
 
 # Rails app lives here
 WORKDIR /rails
