@@ -22,7 +22,7 @@ class ApplicationControllerTest < ActionDispatch::IntegrationTest
 
   test "有効なログイン情報でのログイン" do
     user = users(:test_user)
-    
+
     # Deviseのヘルパーを使用してログイン
     sign_in user
 

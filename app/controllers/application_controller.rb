@@ -4,7 +4,7 @@ class ApplicationController < ActionController::Base
 
   # ActiveStorageエンドポイントのみCSRFチェックをスキップ
   skip_before_action :verify_authenticity_token, if: -> {
-    request.path.start_with?('/rails/active_storage/')
+    request.path.start_with?("/rails/active_storage/")
   }
 
   # 認証が必要なアクション（特定のコントローラー・アクションを除外）
@@ -66,7 +66,7 @@ class ApplicationController < ActionController::Base
   # Rails 8 + Devise 4.9.4 互換性対応
   def handle_csrf_verification
     # POSTリクエストでCSRFトークンが不足している場合の対応
-    if request.post? && params[:authenticity_token].blank? && request.headers['X-CSRF-Token'].blank?
+    if request.post? && params[:authenticity_token].blank? && request.headers["X-CSRF-Token"].blank?
       Rails.logger.warn "=== CSRF Token Missing - Rails 8 Compatibility Fix ==="
       Rails.logger.warn "Controller: #{controller_name}##{action_name}"
       Rails.logger.warn "Session CSRF Token: #{session[:_csrf_token]}"
@@ -82,17 +82,17 @@ class ApplicationController < ActionController::Base
 
   # 公開アクセスを許可するかどうかの判定
   def public_access_allowed?
-    controller_name.in?(["passkey_authentications", "passkeys", "sessions", "passkey_registrations"]) ||
-      (controller_name == "users" && action_name.in?(["new", "create", "registration_pending"])) ||
-      (controller_name == "posts" && action_name.in?(["index", "show"])) ||
+    controller_name.in?([ "passkey_authentications", "passkeys", "sessions", "passkey_registrations" ]) ||
+      (controller_name == "users" && action_name.in?([ "new", "create", "registration_pending" ])) ||
+      (controller_name == "posts" && action_name.in?([ "index", "show" ])) ||
       (controller_name == "users" && action_name == "show") ||
       (controller_name == "pages")
   end
 
   # Deviseのストロングパラメータ設定
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(:sign_up, keys: [:name])
-    devise_parameter_sanitizer.permit(:account_update, keys: [:name])
+    devise_parameter_sanitizer.permit(:sign_up, keys: [ :name ])
+    devise_parameter_sanitizer.permit(:account_update, keys: [ :name ])
   end
 
   # メール確認後のリダイレクト先をカスタマイズ
@@ -118,7 +118,7 @@ class ApplicationController < ActionController::Base
   end
 
   def log_request_details
-    if request.path.include?('auto_save')
+    if request.path.include?("auto_save")
       Rails.logger.info "=== REQUEST DEBUG ==="
       Rails.logger.info "Path: #{request.path}"
       Rails.logger.info "Method: #{request.method}"

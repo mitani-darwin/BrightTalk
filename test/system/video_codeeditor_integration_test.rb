@@ -59,7 +59,7 @@ class VideoCodeeditorIntegrationTest < ApplicationSystemTestCase
       </html>
     HTML
 
-    visit 'about:blank'
+    visit "about:blank"
     page.execute_script("document.open(); document.write(#{html.inspect}); document.close();")
 
     page.execute_script(<<~JS)

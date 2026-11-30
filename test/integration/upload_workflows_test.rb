@@ -19,8 +19,8 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
     assert_select "input[type='file'][name='post[images][]']"
 
     # 画像付きの投稿を作成
-    image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
-    
+    image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
+
     assert_difference("Post.count", 1) do
       post posts_path, params: {
         post: {
@@ -30,22 +30,22 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
           target_audience: "テストユーザー",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          images: [image_file]
+          images: [ image_file ]
         }
       }
     end
 
     created_post = Post.last
-    
+
     # 作成された投稿の確認
     assert created_post.images.attached?, "画像が添付されていません"
     assert_equal "画像アップロードテスト", created_post.title
-    
+
     # 投稿詳細ページでの確認
     follow_redirect!
     assert_response :success
     assert_match "画像アップロードテスト", response.body
-    
+
     # 編集ページでの画像表示確認
     get edit_post_path(created_post)
     assert_response :success
@@ -72,7 +72,7 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
           target_audience: "開発者",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          video_signed_ids: [video_blob.signed_id]
+          video_signed_ids: [ video_blob.signed_id ]
         }
       }
     end
@@ -103,10 +103,10 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    
+
     json_response = JSON.parse(response.body)
-    assert json_response['success'], "自動保存が失敗しました"
-    assert json_response['post_id'].present?, "post_idが返されていません"
+    assert json_response["success"], "自動保存が失敗しました"
+    assert json_response["post_id"].present?, "post_idが返されていません"
 
     saved_post = Post.last
     assert_equal "draft", saved_post.status
@@ -130,7 +130,7 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
     sign_in @user
 
     # 画像とDirect Upload動画の準備
-    image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
+    image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
     video_blob = ActiveStorage::Blob.create_and_upload!(
       io: File.open(Rails.root.join("test", "fixtures", "files", "test_video.mp4")),
       filename: "combo_test_video.mp4",
@@ -146,8 +146,8 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
           target_audience: "マルチメディア対応テスト",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          images: [image_file],
-          video_signed_ids: [video_blob.signed_id]
+          images: [ image_file ],
+          video_signed_ids: [ video_blob.signed_id ]
         }
       }
     end
@@ -179,13 +179,13 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
       post auto_save_posts_path, params: {
         title: "動画付き自動保存テスト",
         content: "動画を含む自動保存",
-        video_signed_ids: [video_blob.signed_id]
+        video_signed_ids: [ video_blob.signed_id ]
       }, xhr: true
     end
 
     assert_response :success
     json_response = JSON.parse(response.body)
-    assert json_response['success'], "動画付き自動保存が失敗しました"
+    assert json_response["success"], "動画付き自動保存が失敗しました"
 
     saved_post = Post.last
     assert_equal "draft", saved_post.status
@@ -229,13 +229,13 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     # 画像を追加して更新
-    image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
-    
+    image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
+
     patch post_path(existing_post), params: {
       post: {
         title: "画像が追加された投稿",
         content: "画像を追加しました",
-        images: [image_file]
+        images: [ image_file ]
       }
     }
 
@@ -245,7 +245,7 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
 
     # 更新後はリダイレクトされる
     assert_response :redirect
-    
+
     # リダイレクト先を追跡
     follow_redirect!
     assert_response :success
@@ -288,8 +288,8 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     json_response = JSON.parse(response.body)
-    assert json_response['success'], "画像削除が失敗しました"
-    assert_match "delete_test_image.jpg", json_response['message']
+    assert json_response["success"], "画像削除が失敗しました"
+    assert_match "delete_test_image.jpg", json_response["message"]
 
     post_with_image.reload
     assert_not post_with_image.images.attached?, "画像が削除されていません"
@@ -308,7 +308,7 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
           target_audience: "テストユーザー",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          video_signed_ids: ["invalid_signed_id_12345"]
+          video_signed_ids: [ "invalid_signed_id_12345" ]
         }
       }
     end
@@ -343,7 +343,7 @@ class UploadWorkflowsTest < ActionDispatch::IntegrationTest
           target_audience: "日本語ユーザー",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          video_signed_ids: [japanese_video_blob.signed_id]
+          video_signed_ids: [ japanese_video_blob.signed_id ]
         }
       }
     end

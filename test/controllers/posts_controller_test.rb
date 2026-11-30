@@ -213,7 +213,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   test "カテゴリフィルターが機能すること" do
     # テストデータが正しく設定されていることを確認
     assert @post.persisted?, "テスト投稿が保存されていません"
-    assert_equal 'published', @post.status, "テスト投稿がpublishedになっていません"
+    assert_equal "published", @post.status, "テスト投稿がpublishedになっていません"
 
     # デバッグ情報を追加
     Rails.logger.debug "Post category_id: #{@post.category_id}, Test category_id: #{@category.id}"
@@ -307,7 +307,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
 
     # テスト用画像ファイル作成
-    image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
+    image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
 
     assert_difference("Post.count", 1) do
       post posts_path, params: {
@@ -318,7 +318,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
           target_audience: "テストユーザー",
           category_id: @category.id,
           post_type_id: post_types(:tutorial).id,
-          images: [image_file]
+          images: [ image_file ]
         }
       }
     end
@@ -326,7 +326,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     created_post = Post.last
     assert created_post.images.attached?, "画像が添付されていません"
     assert_equal 1, created_post.images.count, "画像の数が期待と異なります"
-    assert_equal 'test_image.jpg', created_post.images.first.filename.to_s
+    assert_equal "test_image.jpg", created_post.images.first.filename.to_s
   end
 
   test "動画付きの投稿を作成できること（Direct Upload signed_ids）" do
@@ -348,7 +348,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
           target_audience: "テストユーザー",
           category_id: @category.id,
           post_type_id: post_types(:tutorial).id,
-          video_signed_ids: [video_blob.signed_id]
+          video_signed_ids: [ video_blob.signed_id ]
         }
       }
     end
@@ -356,14 +356,14 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     created_post = Post.last
     assert created_post.videos.attached?, "動画が添付されていません"
     assert_equal 1, created_post.videos.count, "動画の数が期待と異なります"
-    assert_equal 'test_video.mp4', created_post.videos.first.filename.to_s
+    assert_equal "test_video.mp4", created_post.videos.first.filename.to_s
   end
 
   test "画像と動画を同時に添付して投稿を作成できること" do
     sign_in @user
 
     # テスト用ファイル準備
-    image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
+    image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
     video_blob = ActiveStorage::Blob.create_and_upload!(
       io: File.open(Rails.root.join("test", "fixtures", "files", "test_video.mp4")),
       filename: "test_video.mp4",
@@ -379,8 +379,8 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
           target_audience: "テストユーザー",
           category_id: @category.id,
           post_type_id: post_types(:tutorial).id,
-          images: [image_file],
-          video_signed_ids: [video_blob.signed_id]
+          images: [ image_file ],
+          video_signed_ids: [ video_blob.signed_id ]
         }
       }
     end
@@ -395,13 +395,13 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
   test "投稿更新時に画像を追加できること" do
     sign_in @user
 
-    image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
+    image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
 
     patch post_path(@post), params: {
       post: {
         title: @post.title,
         content: @post.content,
-        images: [image_file]
+        images: [ image_file ]
       }
     }
 
@@ -423,7 +423,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
       post: {
         title: @post.title,
         content: @post.content,
-        video_signed_ids: [video_blob.signed_id]
+        video_signed_ids: [ video_blob.signed_id ]
       }
     }
 
@@ -447,8 +447,8 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     end
 
     json_response = JSON.parse(response.body)
-    assert json_response['success'], "自動保存が失敗しました"
-    assert json_response['post_id'].present?, "post_idが返されていません"
+    assert json_response["success"], "自動保存が失敗しました"
+    assert json_response["post_id"].present?, "post_idが返されていません"
 
     saved_post = Post.last
     assert_equal "draft", saved_post.status, "ステータスがdraftになっていません"
@@ -468,12 +468,12 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
       post auto_save_posts_path, params: {
         title: "自動保存動画テスト",
         content: "動画付き自動保存",
-        video_signed_ids: [video_blob.signed_id]
+        video_signed_ids: [ video_blob.signed_id ]
       }, xhr: true
     end
 
     json_response = JSON.parse(response.body)
-    assert json_response['success'], "動画付き自動保存が失敗しました"
+    assert json_response["success"], "動画付き自動保存が失敗しました"
 
     saved_post = Post.last
     assert saved_post.videos.attached?, "動画が自動保存時に添付されていません"
@@ -494,7 +494,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
           target_audience: "テストユーザー",
           category_id: @category.id,
           post_type_id: post_types(:tutorial).id,
-          video_signed_ids: [invalid_signed_id]
+          video_signed_ids: [ invalid_signed_id ]
         }
       }
     end
@@ -523,7 +523,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
           target_audience: "テストユーザー",
           category_id: @category.id,
           post_type_id: post_types(:tutorial).id,
-          video_signed_ids: [japanese_video_blob.signed_id]
+          video_signed_ids: [ japanese_video_blob.signed_id ]
         }
       }
     end
@@ -550,7 +550,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     }, xhr: true
 
     json_response = JSON.parse(response.body)
-    assert json_response['success'], "画像削除が失敗しました"
+    assert json_response["success"], "画像削除が失敗しました"
 
     @post.reload
     assert_not @post.images.attached?, "画像が削除されていません"
@@ -580,7 +580,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
       }
     }
 
-    assert_difference 'Post.count' do
+    assert_difference "Post.count" do
       post posts_path, params: post_params
     end
 
@@ -609,7 +609,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
       status: :draft
     )
     draft2 = Post.create!(
-      title: "下書き2", 
+      title: "下書き2",
       content: "下書き内容2",
       user: @user,
       category: @category,
@@ -617,7 +617,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     )
     draft3 = Post.create!(
       title: "下書き3",
-      content: "下書き内容3", 
+      content: "下書き内容3",
       user: @user,
       category: @category,
       status: :draft
@@ -626,7 +626,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     # 2件の下書きを選択して削除
     assert_difference("Post.count", -2) do
       delete bulk_destroy_posts_path, params: {
-        post_ids: [draft1.id, draft2.id]
+        post_ids: [ draft1.id, draft2.id ]
       }
     end
 
@@ -654,7 +654,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     # 自分のユーザーでログインしているので、他人の投稿は削除されない
     assert_no_difference("Post.count") do
       delete bulk_destroy_posts_path, params: {
-        post_ids: [other_draft.id]
+        post_ids: [ other_draft.id ]
       }
     end
 
@@ -681,7 +681,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     # 公開済み投稿を削除対象に指定しても削除されない
     assert_no_difference("Post.count") do
       delete bulk_destroy_posts_path, params: {
-        post_ids: [published_post.id]
+        post_ids: [ published_post.id ]
       }
     end
 
@@ -715,7 +715,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
 
   test "未ログインユーザーは一括削除できないこと" do
     # ログインしていない状態で一括削除を試行
-    delete bulk_destroy_posts_path, params: { post_ids: [1, 2, 3] }
+    delete bulk_destroy_posts_path, params: { post_ids: [ 1, 2, 3 ] }
     assert_redirected_to new_user_session_path
   end
 
@@ -734,7 +734,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     # 実在するIDと存在しないIDを混在させる
     assert_difference("Post.count", -1) do
       delete bulk_destroy_posts_path, params: {
-        post_ids: [draft.id, 99999, 88888] # 存在しないIDを含む
+        post_ids: [ draft.id, 99999, 88888 ] # 存在しないIDを含む
       }
     end
 

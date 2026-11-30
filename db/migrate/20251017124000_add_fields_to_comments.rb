@@ -6,9 +6,7 @@ class AddFieldsToComments < ActiveRecord::Migration[8.0]
     add_column :comments, :longitude, :decimal, precision: 10, scale: 6
     add_column :comments, :client_ip, :string
 
-    add_index :comments, [:paid, :points, :created_at]
-    add_index :comments, [:paid, :created_at]
+    add_index :comments, [ :paid, :points, :created_at ]
+    add_index :comments, [ :paid, :created_at ]
   end
 end
-
-

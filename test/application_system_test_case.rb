@@ -21,55 +21,65 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     puts "Could not take screenshot: #{e.message}"
   end
 
-  def login_as(user)
+  # 画面のフォームからメールアドレスとパスワードでログインする。
+  # Devise の sign_in が内部で呼ぶ Warden の login_as(user, opts) と衝突しないよう別名にしている。
+  def login_through_form(user, password: "password123")
+    user.update!(password: password, password_confirmation: password)
+
     visit new_user_session_path
+    # パスキーが既定のため、メール・パスワードの欄は「その他の方法でログイン」の中にある
+    find("summary", text: "その他の方法でログイン").click
+    fill_in "user[email]", with: user.email
+    fill_in "user[password]", with: password
+    click_button "メールとパスワードでログイン"
 
-    email_filled = false
-    [ "user[email]", "user_email", "email" ].each do |field_name|
-      if page.has_field?(field_name)
-        fill_in field_name, with: user.email
-        email_filled = true
-        break
-      end
-    end
+    assert_no_current_path new_user_session_path, wait: 10
+  end
 
-    unless email_filled
-      if page.has_css?("input[type='email']")
-        page.find("input[type='email']").set(user.email)
-        email_filled = true
-      end
-    end
+  # 投稿フォームの内容欄（CodeMirror）の初期化を待つ
+  def wait_for_content_editor
+    assert_selector "[data-controller~='code-editor'][data-codemirror-ready='true']", wait: 10
+  end
 
-    assert email_filled, "Could not find email field"
+  # 内容欄の本文を置き換え、カーソルを cursor の位置（省略時は末尾）に置く。
+  # CodeMirror は送信時に自分の内容で textarea を上書きするため、textarea ではなくエディタに入力する。
+  def set_content_editor_value(text, cursor: nil)
+    wait_for_content_editor
+    page.execute_script(<<~JS, text, cursor)
+      const host = document.querySelector("[data-controller~='code-editor']");
+      const view = window.codeEditorInstances.get(host);
+      const text = arguments[0];
+      const pos = arguments[1] === null ? text.length : arguments[1];
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, selection: { anchor: pos } });
+      view.focus();
+    JS
+  end
 
-    login_clicked = false
-    [ "ログイン", "Log in", "Sign in" ].each do |button_text|
-      if page.has_button?(button_text)
-        click_button button_text
-        login_clicked = true
-        break
-      end
-    end
+  # 投稿フォームの必須項目をすべて埋める
+  def fill_in_post_form(title:, content:, category: categories(:general), post_type: post_types(:tutorial))
+    fill_in "post[title]", with: title
+    fill_in "post[purpose]", with: "システムテスト目的"
+    fill_in "post[target_audience]", with: "システムテストユーザー"
+    select post_type.display_name, from: "post[post_type_id]"
+    select category.full_name, from: "post[category_id]"
+    set_content_editor_value(content)
+  end
 
-    unless login_clicked
-      if page.has_css?("input[type='submit']")
-        page.find("input[type='submit']").click
-        login_clicked = true
-      end
-    end
+  # 実際のページ遷移を止め、送信が呼ばれたかだけを記録する（進捗モーダルを観察するため）
+  def stub_native_form_submit
+    page.execute_script("HTMLFormElement.prototype.submit = function () { window.__formSubmitted = true; };")
+  end
 
-    unless login_clicked
-      sign_in user
-      visit root_path
-      return
-    end
+  # 内容欄の現在の本文（エディタから textarea へ同期された値）
+  def content_editor_value
+    page.evaluate_script("document.getElementById('contentTextarea')?.value || ''").to_s
+  end
 
-    sleep 2
-
-    error_messages = [ "Invalid Email or password", "メールアドレスまたはパスワードが違います" ]
-    error_messages.each do |error_msg|
-      refute_text error_msg, "Login failed with error: #{error_msg}"
-    end
+  # 内容欄が regex に一致するまで待つ
+  def assert_content_editor_matches(regex, wait: Capybara.default_max_wait_time)
+    deadline = Time.current + wait
+    sleep 0.1 until regex.match?(content_editor_value) || Time.current > deadline
+    assert_match regex, content_editor_value
   end
 
   def logout

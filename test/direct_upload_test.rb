@@ -12,7 +12,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
 
   test "画像のDirect Uploadが正常に動作すること" do
     # 画像を通常のファイルアップロードとして処理（Direct Uploadは実際にはJavaScriptで処理される）
-    image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
+    image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
 
     assert_difference("Post.count", 1) do
       post posts_path, params: {
@@ -23,7 +23,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
           target_audience: "開発者",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          images: [image_file]
+          images: [ image_file ]
         }
       }
     end
@@ -35,8 +35,8 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
   end
 
   test "複数画像のDirect Uploadが動作すること" do
-    image_file1 = fixture_file_upload('test_image.jpg', 'image/jpeg')
-    image_file2 = fixture_file_upload('test_image.jpg', 'image/jpeg')
+    image_file1 = fixture_file_upload("test_image.jpg", "image/jpeg")
+    image_file2 = fixture_file_upload("test_image.jpg", "image/jpeg")
 
     assert_difference("Post.count", 1) do
       post posts_path, params: {
@@ -47,7 +47,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
           target_audience: "開発者",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          images: [image_file1, image_file2]
+          images: [ image_file1, image_file2 ]
         }
       }
     end
@@ -79,7 +79,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
           target_audience: "視聴者",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          video_signed_ids: [signed_id]
+          video_signed_ids: [ signed_id ]
         }
       }
     end
@@ -112,7 +112,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
           target_audience: "視聴者",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          video_signed_ids: [video_blob1.signed_id, video_blob2.signed_id]
+          video_signed_ids: [ video_blob1.signed_id, video_blob2.signed_id ]
         }
       }
     end
@@ -127,7 +127,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
   # === Mixed Media Direct Upload Tests ===
 
   test "画像と動画を同時にDirect Uploadできること" do
-    image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
+    image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
 
     video_blob = ActiveStorage::Blob.create_and_upload!(
       io: File.open(Rails.root.join("test", "fixtures", "files", "test_video.mp4")),
@@ -144,8 +144,8 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
           target_audience: "全ユーザー",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          images: [image_file],
-          video_signed_ids: [video_blob.signed_id]
+          images: [ image_file ],
+          video_signed_ids: [ video_blob.signed_id ]
         }
       }
     end
@@ -170,13 +170,13 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
       post auto_save_posts_path, params: {
         title: "自動保存Direct Uploadテスト",
         content: "動画付き自動保存",
-        video_signed_ids: [video_blob.signed_id]
+        video_signed_ids: [ video_blob.signed_id ]
       }, xhr: true
     end
 
     assert_response :success
     json_response = JSON.parse(response.body)
-    assert json_response['success'], "動画付き自動保存が失敗しました"
+    assert json_response["success"], "動画付き自動保存が失敗しました"
 
     saved_post = Post.last
     assert_equal "draft", saved_post.status
@@ -197,7 +197,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
     post auto_save_posts_path, params: {
       title: "重複チェックテスト",
       content: "最初の保存",
-      video_signed_ids: [signed_id]
+      video_signed_ids: [ signed_id ]
     }, xhr: true
 
     saved_post = Post.last
@@ -208,7 +208,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
       id: post_id,
       title: "重複チェックテスト",
       content: "2回目の保存",
-      video_signed_ids: [signed_id]
+      video_signed_ids: [ signed_id ]
     }, xhr: true
 
     saved_post.reload
@@ -258,7 +258,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
           target_audience: "開発者",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          video_signed_ids: [expired_signed_id]
+          video_signed_ids: [ expired_signed_id ]
         }
       }
     end
@@ -272,7 +272,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
 
   test "日本語ファイル名の画像がDirect Uploadできること" do
     # 日本語ファイル名はコントローラーレベルでのテストでは制限があるため、通常のファイルでテスト
-    japanese_image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
+    japanese_image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
 
     assert_difference("Post.count", 1) do
       post posts_path, params: {
@@ -283,7 +283,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
           target_audience: "日本語ユーザー",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          images: [japanese_image_file]
+          images: [ japanese_image_file ]
         }
       }
     end
@@ -309,7 +309,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
           target_audience: "日本語ユーザー",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          video_signed_ids: [japanese_video_blob.signed_id]
+          video_signed_ids: [ japanese_video_blob.signed_id ]
         }
       }
     end
@@ -335,13 +335,13 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
     )
 
     # 新しい画像をDirect Upload
-    new_image_file = fixture_file_upload('test_image.jpg', 'image/jpeg')
+    new_image_file = fixture_file_upload("test_image.jpg", "image/jpeg")
 
     patch post_path(existing_post), params: {
       post: {
         title: "画像が追加された投稿",
         content: "画像追加更新テスト",
-        images: [new_image_file]
+        images: [ new_image_file ]
       }
     }
 
@@ -356,7 +356,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
       title: "動画更新テスト投稿",
       content: "動画更新前の内容",
       purpose: "動画更新テスト",
-      target_audience: "テストユーザー", 
+      target_audience: "テストユーザー",
       user: @user,
       category: @category,
       post_type: @post_type,
@@ -373,7 +373,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
       post: {
         title: "動画が追加された投稿",
         content: "動画追加更新テスト",
-        video_signed_ids: [new_video_blob.signed_id]
+        video_signed_ids: [ new_video_blob.signed_id ]
       }
     }
 
@@ -388,7 +388,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
     # 5つの画像を同時にDirect Upload
     image_files = []
     5.times do |i|
-      image_files << fixture_file_upload('test_image.jpg', 'image/jpeg')
+      image_files << fixture_file_upload("test_image.jpg", "image/jpeg")
     end
 
     start_time = Time.current
@@ -412,7 +412,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
 
     created_post = Post.last
     assert_equal 5, created_post.images.count, "5つの画像がDirect Uploadで添付されていません"
-    
+
     # パフォーマンス確認（10秒以内で完了することを期待）
     assert processing_time < 10.seconds, "大量ファイルのDirect Uploadが10秒以内に完了していません (#{processing_time}秒)"
   end
@@ -423,7 +423,7 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
     # Blobを作成してから削除
     video_blob = ActiveStorage::Blob.create_and_upload!(
       io: File.open(Rails.root.join("test", "fixtures", "files", "test_video.mp4")),
-      filename: "to_be_deleted_video.mp4", 
+      filename: "to_be_deleted_video.mp4",
       content_type: "video/mp4"
     )
 
@@ -435,11 +435,11 @@ class DirectUploadTest < ActionDispatch::IntegrationTest
         post: {
           title: "削除されたBlobのsigned_idテスト",
           content: "削除されたBlobでのエラーハンドリング",
-          purpose: "削除テスト", 
+          purpose: "削除テスト",
           target_audience: "開発者",
           category_id: @category.id,
           post_type_id: @post_type.id,
-          video_signed_ids: [signed_id]
+          video_signed_ids: [ signed_id ]
         }
       }
     end

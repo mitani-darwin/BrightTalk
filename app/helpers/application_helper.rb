@@ -14,7 +14,7 @@ module ApplicationHelper
   end
 
   def page_og_image(image_url = nil)
-    image_url.presence || asset_url('og-default.png')
+    image_url.presence || asset_url("og-default.png")
   rescue
     nil
   end
@@ -31,7 +31,7 @@ module ApplicationHelper
                 (post.thumbnail.attached? ? url_for(post.thumbnail) : nil) ||
                 (post.images.attached? ? url_for(post.images.first) : nil),
       og_url: post_url(post),
-      og_type: 'article'
+      og_type: "article"
     }
   rescue
     {}
@@ -39,7 +39,7 @@ module ApplicationHelper
 
   def render_meta_tags(tags = {})
     meta_tags = []
-    
+
     meta_tags << tag.meta(name: "description", content: tags[:description]) if tags[:description]
     meta_tags << tag.meta(property: "og:title", content: tags[:og_title]) if tags[:og_title]
     meta_tags << tag.meta(property: "og:description", content: tags[:og_description]) if tags[:og_description]
@@ -51,7 +51,7 @@ module ApplicationHelper
     meta_tags << tag.meta(name: "twitter:title", content: tags[:og_title]) if tags[:og_title]
     meta_tags << tag.meta(name: "twitter:description", content: tags[:og_description]) if tags[:og_description]
     meta_tags << tag.meta(name: "twitter:image", content: tags[:og_image]) if tags[:og_image]
-    
+
     safe_join(meta_tags.compact, "\n")
   end
 

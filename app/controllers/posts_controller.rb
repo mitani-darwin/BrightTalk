@@ -1,8 +1,8 @@
 class PostsController < ApplicationController
   before_action :authenticate_user!, except: [ :index, :show, :user_posts ]
-  before_action :set_post, only: [:show, :edit, :update, :destroy, :delete_image, :delete_video]
-  before_action :set_post_for_auto_save, only: [:auto_save]
-  before_action :check_post_owner, only: [:edit, :update, :destroy, :delete_image, :delete_video]
+  before_action :set_post, only: [ :show, :edit, :update, :destroy, :delete_image, :delete_video ]
+  before_action :set_post_for_auto_save, only: [ :auto_save ]
+  before_action :check_post_owner, only: [ :edit, :update, :destroy, :delete_image, :delete_video ]
   before_action :log_user_status
 
   def index
@@ -23,7 +23,7 @@ class PostsController < ApplicationController
 
     # 投稿期間での検索
     if params[:date_range].present?
-      date_range = params[:date_range].split(' から ')
+      date_range = params[:date_range].split(" から ")
       if date_range.length == 2
         begin
           start_date = Date.parse(date_range[0].strip)
@@ -131,8 +131,8 @@ class PostsController < ApplicationController
             purpose: @post.purpose,
             target_audience: @post.target_audience,
             status: @post.status,
-            category: @post.category&.as_json(only: [:id, :name], methods: [:full_name]),
-            post_type: @post.post_type&.as_json(only: [:id, :name]),
+            category: @post.category&.as_json(only: [ :id, :name ], methods: [ :full_name ]),
+            post_type: @post.post_type&.as_json(only: [ :id, :name ]),
             tags: @post.tags.pluck(:name),
             likes_count: @post.likes.count,
             bookmarks_count: @post.bookmarks.count,
@@ -281,17 +281,17 @@ class PostsController < ApplicationController
 
   def bulk_destroy
     post_ids = params[:post_ids]
-    
+
     if post_ids.blank?
       redirect_to drafts_posts_path, alert: "削除する下書きが選択されていません。"
       return
     end
-    
+
     posts = current_user.posts.draft.where(id: post_ids)
     deleted_count = posts.count
-    
+
     posts.destroy_all
-    
+
     redirect_to drafts_posts_path, notice: "#{deleted_count}件の下書きを削除しました。"
   end
 
@@ -313,16 +313,16 @@ class PostsController < ApplicationController
 
       if safe_params.present?
         # 自動保存時は常にdraftステータスで保存
-        safe_params[:status] = 'draft'
-        
+        safe_params[:status] = "draft"
+
         # 自動保存フラグを設定（バリデーション回避のため）
         @post.auto_save = true
-        
+
         # video_signed_idsの処理（重複チェック含む）
         if auto_save_params[:video_signed_ids].present?
           process_video_signed_ids_for_auto_save(auto_save_params[:video_signed_ids])
         end
-        
+
         # update!ではなくupdateを使用してバリデーションエラーを回避
         if @post.update(safe_params)
           success_message = auto_save_success_message
@@ -451,7 +451,7 @@ class PostsController < ApplicationController
       Rails.logger.info "Creating new post for auto_save"
       # auto_save時は新しい投稿を作成（バリデーション回避のためcreateではなく手動作成）
       title = params.dig(:post, :title) || params[:title] || "無題の下書き"
-      @post = current_user.posts.new(status: 'draft', title: title)
+      @post = current_user.posts.new(status: "draft", title: title)
       @post.auto_save = true
       # バリデーション回避のためsave(validate: false)を使用
       @post.save(validate: false)
@@ -460,13 +460,13 @@ class PostsController < ApplicationController
     Rails.logger.info "Post found/created: ID=#{@post.id}, Title=#{@post.title}, Draft?: #{@post.draft?}"
   rescue ActiveRecord::RecordNotFound => e
     Rails.logger.error "Post not found, creating new: #{e.message}"
-    @post = current_user.posts.new(status: 'draft', title: "無題の下書き")
+    @post = current_user.posts.new(status: "draft", title: "無題の下書き")
     @post.auto_save = true
     @post.save(validate: false)
   rescue => e
     Rails.logger.error "Error in set_post_for_auto_save: #{e.message}"
     Rails.logger.error "Backtrace: #{e.backtrace.first(3).join('\n')}"
-    @post = current_user.posts.new(status: 'draft', title: "無題の下書き")
+    @post = current_user.posts.new(status: "draft", title: "無題の下書き")
     @post.auto_save = true
     @post.save(validate: false)
   end
@@ -576,7 +576,7 @@ class PostsController < ApplicationController
         end
 
         Rails.logger.info "Auto-save: Nested params processed successfully: #{allowed_params.keys.inspect}"
-        return allowed_params
+        allowed_params
       else
         # 従来の平坦な構造もサポート（後方互換性のため）
         Rails.logger.info "Auto-save: Processing flat params structure"
@@ -588,7 +588,7 @@ class PostsController < ApplicationController
         )
 
         Rails.logger.info "Auto-save: Flat params processed successfully: #{allowed_params.keys.inspect}"
-        return allowed_params
+        allowed_params
       end
 
     rescue ActionController::ParameterMissing => e
@@ -785,7 +785,7 @@ class PostsController < ApplicationController
     videos.each_with_index do |video, index|
       begin
         # signed_id かどうかをチェック
-        if video.is_a?(String) && video.length > 20 && video.include?('--')
+        if video.is_a?(String) && video.length > 20 && video.include?("--")
           Rails.logger.info "Detected signed_id in videos parameter: #{video}"
           # signed_id として処理
           process_signed_id_video(video, index)
@@ -932,5 +932,4 @@ class PostsController < ApplicationController
       )
     end
   end
-
 end

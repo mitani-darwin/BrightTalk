@@ -33,14 +33,14 @@ form_file = "/Users/mitani/git/BrightTalk/app/views/posts/_form_main_content.htm
 
 if File.exist?(form_file)
   content = File.read(form_file)
-  
+
   if content.include?('data: { controller: "code-editor"')
     puts "✓ CodeEditor コントローラーが正しく設定されています"
   else
     puts "✗ CodeEditor コントローラーの設定に問題があります"
     exit 1
   end
-  
+
   if content.include?('Rails.env.test? ?')
     puts "✗ テスト環境での条件分岐が残っています (修正が適用されていません)"
     exit 1
@@ -57,7 +57,7 @@ controller_file = "/Users/mitani/git/BrightTalk/app/javascript/controllers/code_
 
 if File.exist?(controller_file)
   controller_content = File.read(controller_file)
-  
+
   if controller_content.include?('initializeCodeMirror')
     puts "✓ CodeEditor コントローラーが正しく実装されています"
   else

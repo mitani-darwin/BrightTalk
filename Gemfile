@@ -55,7 +55,7 @@ gem "mail-ses"
 
 gem "aws-sdk-s3", require: false
 
-gem 'uglifier'
+gem "uglifier"
 
 # CORS support for S3 direct uploads
 gem "rack-cors"

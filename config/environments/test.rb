@@ -16,6 +16,9 @@ Rails.application.configure do
   config.eager_load = ENV["CI"].present?
 
   # Configure public file server for tests with cache-control for performance.
+  # application.rb は RAILS_SERVE_STATIC_FILES が無いと無効にするが、システムテストでは
+  # public/vite 配下のビルド済み JS/CSS を配信しないとフロントエンドが動かないため常に有効にする。
+  config.public_file_server.enabled = true
   config.public_file_server.headers = { "cache-control" => "public, max-age=3600" }
 
   # Show full error reports.

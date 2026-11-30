@@ -166,7 +166,8 @@
 
     // Form validation
     function initializeFormValidation() {
-        const form = document.querySelector('.needs-validation');
+        // 投稿フォーム（Tailwind 化で needs-validation クラスが無くなったため data 属性で特定する）
+        const form = document.querySelector('form[data-turbo="false"]');
         if (form) {
             form.removeEventListener('submit', handleValidatedSubmit);
             form.addEventListener('submit', handleValidatedSubmit);

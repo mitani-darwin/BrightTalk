@@ -91,7 +91,7 @@ class Post < ApplicationRecord
   def related_posts(limit: 6)
     # 自分の投稿は除外
     scope = Post.published.where.not(id: id).includes(:user, :category, :tags)
-    
+
     # 同じタグを持つ投稿を優先して取得
     if tags.any?
       # 一致するタグの多い順に ID を取得（group 付きの count は Hash を返すため、ID の配列で扱う）
@@ -112,28 +112,28 @@ class Post < ApplicationRecord
                            .where.not(id: tagged_ids)
                            .order(created_at: :desc)
                            .limit(remaining_limit)
-      
+
       return (tagged_posts + category_posts).uniq
     end
-    
+
     # タグがない場合はカテゴリで検索
     if category.present?
       category_posts = scope.where(category: category)
                            .order(created_at: :desc)
                            .limit(limit)
-      
+
       return category_posts if category_posts.count >= limit
-      
+
       # カテゴリでも足りない場合は投稿タイプで補完
       remaining_limit = limit - category_posts.count
       type_posts = scope.where(post_type: post_type)
                        .where.not(id: category_posts.pluck(:id))
                        .order(created_at: :desc)
                        .limit(remaining_limit)
-      
+
       return (category_posts + type_posts).uniq
     end
-    
+
     # それでも足りない場合は最新の投稿を返す
     scope.order(created_at: :desc).limit(limit)
   end
@@ -208,9 +208,9 @@ class Post < ApplicationRecord
             Rails.logger.error "Failed to load image with ruby-vips for #{attachment.filename}: #{e.message}"
             Rails.logger.error "File size: #{File.size(original_tempfile.path)} bytes"
             Rails.logger.error "File path: #{original_tempfile.path}"
-            
+
             # ファイルの最初の数バイトをログに出力してデバッグ
-            File.open(original_tempfile.path, 'rb') do |file|
+            File.open(original_tempfile.path, "rb") do |file|
               sample = file.read(32)
               Rails.logger.error "File sample (hex): #{sample.unpack('H*').first}"
             end

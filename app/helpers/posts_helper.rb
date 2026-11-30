@@ -138,15 +138,15 @@ module PostsHelper
 
     html_content = markdown.render(processed_content)
     begin
-      require 'loofah'
+      require "loofah"
       fragment = Loofah.fragment(html_content)
       scrubber = Loofah::Scrubber.new do |node|
-        node.remove_attribute('style') if node.respond_to?(:attributes) && node['style']
+        node.remove_attribute("style") if node.respond_to?(:attributes) && node["style"]
       end
       fragment.scrub!(scrubber)
       html_content = fragment.to_html
     rescue LoadError
-      html_content = html_content.gsub(/\sstyle="[^"]*"/i, '')
+      html_content = html_content.gsub(/\sstyle="[^"]*"/i, "")
     end
     html_content.html_safe
   end
@@ -281,16 +281,16 @@ module PostsHelper
     # Convert Markdown to HTML
     html_content = markdown.render(processed_content)
     begin
-      require 'loofah'
+      require "loofah"
       fragment = Loofah.fragment(html_content)
       scrubber = Loofah::Scrubber.new do |node|
-        node.remove_attribute('style') if node.respond_to?(:attributes) && node['style']
+        node.remove_attribute("style") if node.respond_to?(:attributes) && node["style"]
       end
       fragment.scrub!(scrubber)
       html_content = fragment.to_html
     rescue LoadError
       # Fallback: if Loofah is not available, remove inline style attributes with a best-effort regex
-      html_content = html_content.gsub(/\sstyle="[^"]*"/i, '')
+      html_content = html_content.gsub(/\sstyle="[^"]*"/i, "")
     end
     html_content.html_safe
   end

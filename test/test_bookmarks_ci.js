@@ -103,7 +103,7 @@ function testRoutes() {
 
     addResult('config/routes.rb に draw(:bookmarks)', routesMain.includes('draw(:bookmarks)'));
     addResult('postsルートにブックマークネスト', routesPosts.includes('resources :bookmarks, only: [ :create, :destroy ]'));
-    addResult('bookmarksルートにindex', /resources :bookmarks, only: \[:index\]/.test(routesBookmarks));
+    addResult('bookmarksルートにindex', /resources :bookmarks, only: \[\s*:index\s*\]/.test(routesBookmarks));
   } catch (error) {
     addResult('ルーティング読込', false, error.message);
   }

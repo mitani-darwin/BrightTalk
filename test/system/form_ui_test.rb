@@ -1,5 +1,4 @@
 require "application_system_test_case"
-require "timeout"
 
 class FormUITest < ApplicationSystemTestCase
   include Devise::Test::IntegrationHelpers
@@ -10,42 +9,35 @@ class FormUITest < ApplicationSystemTestCase
     @post_type = post_types(:tutorial)
   end
 
-  test "投稿ボタンとキャンセルボタンが内容欄に2列で表示されること" do
+  test "投稿ボタンとキャンセルボタンが内容欄の下に2列で表示されること" do
     sign_in @user
     visit new_post_path
-    
-    # Wait for form to load
-    assert_selector "form", wait: 10
-    
-    # Check that submit buttons are in the main content area (right side)
-    within ".col-md-8" do
-      within ".post-form-buttons" do
-        buttons = all(".btn", minimum: 2)
-        assert_equal "投稿", buttons.first.text.strip
-        assert_equal "キャンセル", buttons.second.text.strip
-        assert buttons.all? { |btn| btn[:class].to_s.include?("flex-fill") }, "Buttons should expand equally"
-      end
+    wait_for_content_editor
+
+    # 右側のメイン列（内容欄と同じ列）にボタンがある
+    within "#formContainer .lg\\:col-span-8 .post-form-buttons" do
+      submit = find_button("投稿")
+      cancel = find_link("キャンセル")
+      assert_includes submit[:class], "flex-1", "投稿ボタンは均等幅で並ぶ"
+      assert_includes cancel[:class], "flex-1", "キャンセルボタンは均等幅で並ぶ"
     end
+
+    # ボタンは内容欄より下にある
+    editor_bottom = page.evaluate_script("document.querySelector('[data-controller~=\"code-editor\"]').getBoundingClientRect().bottom")
+    buttons_top = page.evaluate_script("document.querySelector('.post-form-buttons').getBoundingClientRect().top")
+    assert_operator buttons_top, :>=, editor_bottom
   end
 
   test "画像ファイル選択時にマークダウンリンクが挿入されること" do
     sign_in @user
     visit new_post_path
-    
-    # Wait for form and JavaScript to load
-    assert_selector "#contentTextarea", wait: 10
-    sleep 2
-    
-    # Fill basic form fields first
+
     fill_in "post[title]", with: "画像挿入テスト"
-    
-    # Set initial cursor position in textarea
-    page.execute_script("document.getElementById('contentTextarea').focus();")
-    page.execute_script("document.getElementById('contentTextarea').setSelectionRange(0, 0);")
-    
+    set_content_editor_value("", cursor: 0)
+
     # Simulate image file selection
     attach_file "post[images][]", Rails.root.join("test", "fixtures", "files", "test_image.jpg")
-    
+
     # Wait for JavaScript to process the file
     assert_markdown_inserted(/!\[test_image\.jpg\]\(attachment:test_image\.jpg\)/)
   end
@@ -53,21 +45,13 @@ class FormUITest < ApplicationSystemTestCase
   test "動画ファイル選択時にマークダウンリンクが挿入されること" do
     sign_in @user
     visit new_post_path
-    
-    # Wait for form and JavaScript to load
-    assert_selector "#contentTextarea", wait: 10
-    sleep 2
-    
-    # Fill basic form fields first
+
     fill_in "post[title]", with: "動画挿入テスト"
-    
-    # Set initial cursor position in textarea
-    page.execute_script("document.getElementById('contentTextarea').focus();")
-    page.execute_script("document.getElementById('contentTextarea').setSelectionRange(0, 0);")
-    
+    set_content_editor_value("", cursor: 0)
+
     # Simulate video file selection
     attach_file "videoInput", Rails.root.join("test", "fixtures", "files", "test_video.mp4")
-    
+
     # Wait for JavaScript to process the file
     assert_markdown_inserted(/\[test_video\.mp4\]\(attachment:test_video\.mp4\)/)
   end
@@ -93,22 +77,17 @@ class FormUITest < ApplicationSystemTestCase
 
     sign_in @user
     visit edit_post_path(post_with_image)
-    
-    # Wait for form to load
-    assert_selector "#contentTextarea", wait: 10
+
     assert_selector ".insert-existing-image", wait: 10
-    
-    # Clear textarea content first
-    page.execute_script("document.getElementById('contentTextarea').value = '';")
-    page.execute_script("document.getElementById('contentTextarea').focus();")
-    
+    set_content_editor_value("")
+
     # Click insert button
     find(".insert-existing-image").click
-    
+
     assert_markdown_inserted(/!\[existing_image\.jpg\]\(attachment:existing_image\.jpg\)/)
-    
+
     # Check for success message
-    assert_selector "#dynamicAlerts .alert-success", wait: 5
+    assert_selector "#dynamicAlerts", text: "挿入しました", wait: 5
   end
 
   test "既存動画の挿入ボタンが動作すること" do
@@ -132,22 +111,17 @@ class FormUITest < ApplicationSystemTestCase
 
     sign_in @user
     visit edit_post_path(post_with_video)
-    
-    # Wait for form to load
-    assert_selector "#contentTextarea", wait: 10
+
     assert_selector ".insert-existing-video", wait: 10
-    
-    # Clear textarea content first
-    page.execute_script("document.getElementById('contentTextarea').value = '';")
-    page.execute_script("document.getElementById('contentTextarea').focus();")
-    
+    set_content_editor_value("")
+
     # Click insert button
     find(".insert-existing-video").click
-    
+
     assert_markdown_inserted(/\[existing_video\.mp4\]\(attachment:existing_video\.mp4\)/)
-    
+
     # Check for success message
-    assert_selector "#dynamicAlerts .alert-success", wait: 5
+    assert_selector "#dynamicAlerts", text: "挿入しました", wait: 5
   end
 
   test "画像削除ボタンが動作すること" do
@@ -173,24 +147,24 @@ class FormUITest < ApplicationSystemTestCase
 
     sign_in @user
     visit edit_post_path(post_with_image)
-    
+
     # Wait for form to load
     assert_selector ".delete-image-btn", wait: 10
-    
+
     # Mock the confirmation dialog to always return true
     page.execute_script("window.confirm = function() { return true; }")
-    
+
     # Click delete button
     find(".delete-image-btn").click
-    
+
     # Wait for deletion to complete
     sleep 2
-    
+
     # Check that image card was removed from DOM
     assert_no_selector "#image-card-#{attachment_id}", wait: 10
-    
+
     # Check for success message
-    assert_selector "#dynamicAlerts .alert-success", wait: 5
+    assert_selector "#dynamicAlerts", text: "画像「delete_test_image.jpg」を削除しました", wait: 5
   end
 
   test "動画削除ボタンが動作すること" do
@@ -216,65 +190,46 @@ class FormUITest < ApplicationSystemTestCase
 
     sign_in @user
     visit edit_post_path(post_with_video)
-    
+
     # Wait for form to load
     assert_selector ".delete-video-btn", wait: 10
-    
+
     # Mock the confirmation dialog to always return true
     page.execute_script("window.confirm = function() { return true; }")
-    
+
     # Click delete button
     find(".delete-video-btn").click
-    
+
     # Wait for deletion to complete
     sleep 2
-    
+
     # Check that video card was removed from DOM
     assert_no_selector "#video-card-#{attachment_id}", wait: 10
-    
+
     # Check for success message
-    assert_selector "#dynamicAlerts .alert-success", wait: 5
+    assert_selector "#dynamicAlerts", text: "動画「delete_test_video.mp4」を削除しました", wait: 5
   end
 
   test "マークダウンリンク挿入がカーソル位置で動作すること" do
     sign_in @user
     visit new_post_path
-    
-    # Wait for form and JavaScript to load
-    assert_selector "#contentTextarea", wait: 10
-    sleep 2
-    
-    # Set some initial content
-    page.execute_script("document.getElementById('contentTextarea').value = 'Before\\n\\nAfter';")
-    
-    # Set cursor position in the middle (after "Before\n\n")
-    page.execute_script("document.getElementById('contentTextarea').setSelectionRange(8, 8);")
-    page.execute_script("document.getElementById('contentTextarea').focus();")
-    
+
+    # 「Before\n\n」の直後にカーソルを置く
+    set_content_editor_value("Before\n\nAfter", cursor: 8)
+
     # Simulate image file selection
     attach_file "post[images][]", Rails.root.join("test", "fixtures", "files", "test_image.jpg")
-    
+
     # Wait for JavaScript to process
     assert_markdown_inserted(/!\[test_image\.jpg\]\(attachment:test_image\.jpg\)/)
 
     expected_content = "Before\n\n![test_image.jpg](attachment:test_image.jpg)\n\nAfter"
-    assert_equal expected_content, content_textarea_value
-
+    assert_equal expected_content, content_editor_value
   end
 
   private
 
-  def content_textarea_value
-    page.evaluate_script("document.getElementById('contentTextarea')?.value || ''").to_s
-  end
-
-  def assert_markdown_inserted(regex, wait: Capybara.default_max_wait_time)
-    Timeout.timeout(wait) do
-      until regex.match?(content_textarea_value)
-        sleep 0.1
-      end
-    end
-  rescue Timeout::Error
-    flunk "Content textarea did not match #{regex.inspect}. Current value: #{content_textarea_value.inspect}"
+  def assert_markdown_inserted(regex)
+    assert_content_editor_matches(regex)
   end
 end

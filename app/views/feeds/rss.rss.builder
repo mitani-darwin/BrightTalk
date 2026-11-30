@@ -18,7 +18,7 @@ xml.rss version: "2.0" do
         xml.pubDate post.created_at.rfc2822
         xml.author "#{post.user.email} (#{post.user.name})" if post.user
         xml.category post.category.name if post.category
-        
+
         # Add tags as additional categories
         post.tags.each do |tag|
           xml.category tag.name
