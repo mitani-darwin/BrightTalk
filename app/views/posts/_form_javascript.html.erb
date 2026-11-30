@@ -1668,19 +1668,7 @@
         const totalMinus = headerH + footerH + kpLabelH + kpInputH + kpHelpH + titleLblH + titleInpH + contentLblH + btnsH + safetyPadding;
         const available  = Math.max(200, Math.floor(window.innerHeight - totalMinus));
 
-        // フッターに隠れないよう、ボタンをフッター分だけ持ち上げる＋フォーム全体に下パディングを確保
-        const buttonsEl = document.querySelector('.post-form-buttons');
-        if (buttonsEl) {
-            buttonsEl.style.position = 'sticky';
-            buttonsEl.style.zIndex = '1030';
-            buttonsEl.style.bottom = (footerH + 8) + 'px'; // フッター高 + 余白
-        }
-        const formContainer = document.getElementById('formContainer');
-        if (formContainer) {
-            // ボタンがフッターに重ならないように、フォーム下に余白を常に確保
-            const reserve = footerH + 16; // 少し余裕
-            formContainer.style.paddingBottom = reserve + 'px';
-        }
+        // 投稿・キャンセルボタンは画面下に固定せず、内容入力欄の直下に通常配置する
 
         // 通常の textarea に適用
         textarea.style.height = available + 'px';
