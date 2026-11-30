@@ -554,15 +554,10 @@ main {
   overflow-y: auto !important;
 }
 
-/* 投稿ボタンを画面下部に固定（常に表示） */
+/* 投稿・キャンセルボタン（内容入力欄の直下に通常配置） */
 .post-form-buttons {
-  bottom: 0; /* ビューポート下端に吸着 */
-  background: #fff; /* コンテンツと分離 */
-  padding: 10px 0;
-  border-top: 1px solid #dee2e6;
   margin-top: 16px;
-  margin-bottom: 30px; /* inline style 移行 */
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+  margin-bottom: 30px;
 }
 
 /* フォームレイアウトをより大きく最適化 */
