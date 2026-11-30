@@ -27,7 +27,9 @@ module ApplicationHelper
       description: post.meta_description.presence || post.og_description.presence || truncate(strip_tags(post.content), length: 160),
       og_title: post.og_title.presence || post.title,
       og_description: post.og_description.presence || post.meta_description.presence || truncate(strip_tags(post.content), length: 200),
-      og_image: post.og_image.presence || (post.images.attached? ? url_for(post.images.first) : nil),
+      og_image: post.og_image.presence ||
+                (post.thumbnail.attached? ? url_for(post.thumbnail) : nil) ||
+                (post.images.attached? ? url_for(post.images.first) : nil),
       og_url: post_url(post),
       og_type: 'article'
     }
