@@ -172,7 +172,7 @@ class PostsTest < ApplicationSystemTestCase
 
   test "手動ログイン時に投稿を作成できること" do
     # 手動ログインを試行
-    login_as(@user)
+    login_through_form(@user)
 
     # 以下は上記と同様のロジック
     visit posts_url
@@ -346,7 +346,7 @@ class PostsTest < ApplicationSystemTestCase
   end
 
   test "画像を投稿してもストレージに使われない複製が残らないこと" do
-    # sign_in は ApplicationSystemTestCase#login_as の上書きと衝突するため、Warden で直接ログインする
+    # Warden で直接ログインする
     Warden.on_next_request { |proxy| proxy.set_user(@user, scope: :user) }
     visit new_post_path
 

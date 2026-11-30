@@ -21,7 +21,8 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     puts "Could not take screenshot: #{e.message}"
   end
 
-  def login_as(user)
+  # Devise の sign_in が内部で呼ぶ Warden の login_as(user, opts) と衝突しないよう別名にする
+  def login_through_form(user)
     visit new_user_session_path
 
     email_filled = false
