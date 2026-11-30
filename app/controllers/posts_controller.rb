@@ -7,7 +7,8 @@ class PostsController < ApplicationController
 
   def index
     # 公開済みの投稿のみ表示
-    @posts = Post.published.includes(:user, :category, :tags, :likes, :bookmarks).recent
+    @posts = Post.published.includes(:user, :category, :tags, :likes, :bookmarks)
+                 .with_attached_thumbnail.with_attached_images.recent
 
     # カテゴリー・投稿タイプでの検索（個別に条件を適用）
     if params[:category_id].present?
@@ -70,6 +71,7 @@ class PostsController < ApplicationController
     @posts = @user.posts
                   .published
                   .includes(:category, :tags)
+                  .with_attached_thumbnail
                   .with_attached_images
                   .recent
 
@@ -490,6 +492,7 @@ class PostsController < ApplicationController
       :title, :content, :status, :category_id, :purpose, :target_audience,
       :post_type_id, :key_points, :expected_outcome, :meta_description,
       :og_title, :og_description, :og_image, :videos,
+      :thumbnail, :remove_thumbnail,
       images: [], videos: [], video_signed_ids: []
     )
 
@@ -514,6 +517,9 @@ class PostsController < ApplicationController
         attrs.delete(:video_signed_ids)
       end
     end
+
+    # サムネイル未選択（空文字）の場合は既存のサムネイルを保持する
+    attrs.delete(:thumbnail) if attrs.key?(:thumbnail) && attrs[:thumbnail].blank?
 
     attrs
   end

@@ -19,6 +19,10 @@ module PostsHelper
   end
 
   def post_thumbnail_url(post)
+    if post.respond_to?(:thumbnail) && post.thumbnail.respond_to?(:attached?) && post.thumbnail.attached?
+      return url_for(post.thumbnail)
+    end
+
     url = post.respond_to?(:thumbnail_url) ? post.thumbnail_url : nil
     return url if url.present?
 
