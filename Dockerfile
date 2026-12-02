@@ -16,9 +16,7 @@ RUN apt-get update -qq && \
     libjemalloc2 \
     libvips \
     libvips-dev \
-    sqlite3 \
-    libvips \
-    ruby-vips && \
+    sqlite3 && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Install Node.js and npm
