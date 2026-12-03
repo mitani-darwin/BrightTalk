@@ -33,24 +33,37 @@ export default class extends Controller {
         const textarea = this.textareaTarget || this.element.querySelector('textarea')
         if (!textarea) return
 
-        // CodeMirror v5 デフォルト風の配色（できる限り近づけた近似）
+        // サイトの配色（アイボリー × チャコール × ゴールド）に合わせたエディタの見た目
         const cm5Theme = EditorView.theme({
-            '&': { color: '#000', backgroundColor: '#fff' },
-            '.cm-content': { caretColor: '#000' },
-            '.cm-cursor, .cm-dropCursor': { borderLeft: '1px solid #000' },
-            '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
-                backgroundColor: '#d9d9d9'
+            '&': { color: '#2e2a25', backgroundColor: '#fff', fontSize: '15px' },
+            '&.cm-focused': { outline: 'none' },
+            '.cm-scroller': {
+                fontFamily: '"SFMono-Regular", Menlo, Monaco, Consolas, "Hiragino Kaku Gothic ProN", monospace',
+                lineHeight: '1.8',
+                // application.css の both-edges だと左にも空白ができるため、右側だけ確保する
+                scrollbarGutter: 'stable'
             },
+            '.cm-content': { caretColor: '#8a6a2b', padding: '16px 0' },
+            '.cm-line': { padding: '0 20px 0 12px' },
+            '.cm-cursor, .cm-dropCursor': { borderLeft: '2px solid #8a6a2b' },
+            '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+                backgroundColor: 'rgba(165, 132, 63, 0.18)'
+            },
+            '.cm-activeLine': { backgroundColor: 'rgba(165, 132, 63, 0.05)' },
+            '.cm-activeLineGutter': { backgroundColor: 'transparent', color: '#8a6a2b' },
             '.cm-gutters': {
-                backgroundColor: '#f7f7f7',
-                color: '#999',
-                borderRight: '1px solid #ddd'
-            }
+                backgroundColor: '#faf8f4',
+                color: '#c4bba9',
+                border: 'none',
+                borderRight: '1px solid #f3efe7'
+            },
+            '.cm-lineNumbers .cm-gutterElement': { padding: '0 10px 0 14px' }
         }, { dark: false })
 
         // Editor size/scroll: add vertical scrollbar by constraining height
         const fixedHeightTheme = EditorView.theme({
-            '&': { maxHeight: '60vh' },
+            '&': { maxHeight: '70vh' },
+            '.cm-content, .cm-gutter': { minHeight: '24rem' },
             '.cm-scroller': { overflowY: 'auto' }
         })
 
@@ -63,7 +76,7 @@ export default class extends Controller {
         if (t.headingMark) headingTags.push(t.headingMark) // 存在すれば追加
 
         const cm5Highlight = HighlightStyle.define([
-            { tag: headingTags, color: '#00f' },
+            { tag: headingTags, color: '#1f1c19', fontWeight: '700' },
             { tag: t.keyword, color: '#708' },          // .cm-keyword
             { tag: t.atom, color: '#219' },             // .cm-atom
             { tag: t.number, color: '#164' },           // .cm-number
@@ -76,7 +89,7 @@ export default class extends Controller {
             { tag: t.special(t.string), color: '#f50' },// .cm-string-2
             { tag: t.comment, color: '#a50' },          // .cm-comment
             { tag: t.meta, color: '#555' },             // .cm-meta / .cm-qualifier
-            { tag: t.link, color: '#00c', textDecoration: 'underline' }, // .cm-link
+            { tag: t.link, color: '#8a6a2b', textDecoration: 'underline' }, // .cm-link
             { tag: t.tagName, color: '#170' },          // .cm-tag
             { tag: t.attributeName, color: '#00c' },    // .cm-attribute
             { tag: t.bracket, color: '#997' },          // .cm-bracket
@@ -85,7 +98,7 @@ export default class extends Controller {
             // --- Markdown (CM5 default-like) ---
             // Headers (including the leading '#') — CM5 .cm-header is blue
             // Blockquote — CM5 .cm-quote is green
-            { tag: t.quote, color: '#090' },
+            { tag: t.quote, color: '#6f6658', fontStyle: 'italic' },
             // Emphasis/Bold/Strike — CM5 changes font style rather than color
             { tag: t.strong, fontWeight: 'bold' },
             { tag: t.emphasis, fontStyle: 'italic' },

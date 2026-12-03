@@ -1,60 +1,55 @@
-<% input_base = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-700 shadow-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-200" %>
 <% input_error = "border-rose-300 focus:border-rose-300 focus:ring-rose-200" %>
 
-<div class="space-y-6 flex-1">
-  <div>
-    <%= form.label :key_points, "要点・ポイント", class: "text-sm font-medium text-slate-700" %>
-    <%= form.text_area :key_points,
-                       class: input_base,
-                       rows: 4,
-                       placeholder: "例：\n1. 環境構築の手順\n2. 基本的なコマンドの使い方\n3. よくあるエラーとその対処法" %>
-    <p id="post_key_points_help" class="mt-2 text-xs text-slate-500">読者に伝えたい主要なポイントを箇条書きで記入してください。</p>
-  </div>
-
-  <div>
-    <%= form.label :title, class: "text-sm font-medium text-slate-700" do %>
-      タイトル
-      <span class="text-rose-500">*</span>
-      <small class="text-slate-400">(常に必須)</small>
+<div class="flex flex-col gap-6">
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <%= form.label :title, class: "text-xs font-semibold tracking-wide text-slate-500" do %>
+      タイトル<span class="ml-1 text-rose-500">*</span>
     <% end %>
     <%= form.text_field :title,
-                        class: "#{input_base} #{post.errors[:title].any? ? input_error : ''}",
+                        class: "mt-1 block w-full border-0 border-b border-slate-200 bg-transparent px-0 pb-3 pt-1 text-2xl font-semibold tracking-tight text-slate-900 placeholder:font-normal placeholder:text-slate-300 focus:border-brand-500 focus:outline-none focus:ring-0 sm:text-3xl #{post.errors[:title].any? ? input_error : ''}",
                         required: true,
-                        placeholder: "投稿タイトル" %>
+                        placeholder: "タイトルを入力" %>
     <% if post.errors[:title].any? %>
       <div class="mt-2 text-xs text-rose-500">必須項目を入力または選択してください</div>
     <% end %>
+
+    <div class="mt-6">
+      <%= form.label :key_points, "要点・ポイント", class: "text-xs font-semibold tracking-wide text-slate-500" %>
+      <%= form.text_area :key_points,
+                         class: "mt-2 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100",
+                         rows: 4,
+                         placeholder: "例：\n1. 環境構築の手順\n2. 基本的なコマンドの使い方\n3. よくあるエラーとその対処法" %>
+      <p id="post_key_points_help" class="mt-1.5 text-xs text-slate-500">読者に伝えたい主要なポイントを箇条書きで記入してください。</p>
+    </div>
   </div>
 
-  <div class="flex-1 flex flex-col">
-    <%= form.label :content, class: "text-sm font-medium text-slate-700" do %>
-      内容
-      <span class="text-rose-500">*</span>
-      <small class="text-slate-400">(常に必須)</small>
-      <span class="mt-1 block text-xs text-slate-500">
-        <%= link_to markdown_guide_path,
-                    target: "_blank",
-                    class: "inline-flex items-center gap-1 text-slate-600 underline decoration-slate-200 underline-offset-4 hover:text-slate-900" do %>
-          <i class="fas fa-book"></i>Markdown記法ガイド（日本語）
-        <% end %>
-      </span>
-    <% end %>
-    <div data-controller="code-editor" class="mt-2 flex-1 flex flex-col">
+  <div class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3">
+      <%= form.label :content, class: "flex items-center gap-2 text-sm font-semibold text-slate-800" do %>
+        <i class="fas fa-pen-nib text-brand-600"></i>本文<span class="text-rose-500">*</span>
+      <% end %>
+      <%= link_to markdown_guide_path,
+                  target: "_blank",
+                  class: "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-900" do %>
+        <i class="fas fa-book-open"></i>Markdown記法ガイド
+      <% end %>
+    </div>
+    <div data-controller="code-editor" class="flex flex-1 flex-col">
       <%= form.text_area :content,
-                         class: "#{input_base} flex-1 resize-none font-mono #{post.errors[:content].any? ? input_error : ''}",
+                         class: "block w-full flex-1 resize-none border-0 px-5 py-4 font-mono text-sm text-slate-800 focus:outline-none #{post.errors[:content].any? ? input_error : ''}",
                          id: "contentTextarea",
                          required: true,
-                         placeholder: "内容を入力してください",
+                         placeholder: "本文を Markdown で入力してください",
                          data: { code_editor_target: "textarea" } %>
     </div>
   </div>
-</div>
 
-<div class="post-form-buttons mt-6 flex flex-wrap gap-2">
-  <%= form.submit "投稿",
-                  class: "inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400",
-                  id: "updateSubmitBtn",
-                  data: { disable_with: "更新中..." } %>
-  <%= link_to "キャンセル", post.persisted? ? post : posts_path,
-              class: "inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-900" %>
+  <div class="post-form-buttons flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
+    <%= link_to "キャンセル", post.persisted? ? post : posts_path,
+                class: "inline-flex h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:text-slate-900" %>
+    <%= form.submit "投稿",
+                    class: "inline-flex h-11 cursor-pointer items-center justify-center rounded-xl border-0 bg-slate-900 px-10 text-sm font-semibold tracking-wide text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2",
+                    id: "updateSubmitBtn",
+                    data: { disable_with: "更新中..." } %>
+  </div>
 </div>

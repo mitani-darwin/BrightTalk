@@ -1,65 +1,74 @@
-<% input_base = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-700 shadow-sm focus:border-slate-300 focus:ring-2 focus:ring-slate-200" %>
+<% input_base = "mt-2 block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 shadow-sm placeholder:text-slate-400 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100" %>
 <% input_error = "border-rose-300 focus:border-rose-300 focus:ring-rose-200" %>
-<% help_text = "mt-2 text-xs text-slate-500" %>
+<% label_class = "flex items-center text-sm font-medium text-slate-700" %>
+<% help_text = "mt-1.5 text-xs leading-relaxed text-slate-500" %>
+<% card = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" %>
+<% card_title = "mb-4 flex items-center gap-2 border-b border-slate-100 pb-3 text-xs font-semibold uppercase tracking-[0.15em] text-slate-500" %>
+<% publish_required = capture do %>
+  <span class="ml-1 text-rose-500">*</span>
+  <span class="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">公開時に必須</span>
+<% end %>
 
 <div class="space-y-6">
-  <div>
-    <%= form.label :purpose, class: "text-sm font-medium text-slate-700" do %>
-      投稿の目的
-      <span class="text-rose-500">*</span>
-      <small class="text-slate-400">(公開時は必須)</small>
-    <% end %>
-    <%= form.text_area :purpose,
-                       required: true,
-                       rows: 1,
-                       class: "#{input_base} #{post.errors[:purpose].any? ? input_error : ''}",
-                       placeholder: "例: ○○○に分かりやすく説明したい" %>
-    <p class="#{help_text}">この投稿で何を伝えたいか、具体的な目的を記入してください。</p>
-  </div>
+  <section class="<%= card %>">
+    <h2 class="<%= card_title %>"><i class="fas fa-layer-group text-brand-600"></i>分類</h2>
+    <div class="space-y-5">
+      <div>
+        <%= render 'post_type_select', form: form, post: post, required: true %>
+      </div>
+      <div>
+        <%= render 'category_select', form: form, post: post, required: true %>
+      </div>
+    </div>
+  </section>
 
-  <div>
-    <%= render 'post_type_select', form: form, post: post, required: true %>
-  </div>
+  <section class="<%= card %>">
+    <h2 class="<%= card_title %>"><i class="fas fa-compass text-brand-600"></i>記事の設計</h2>
+    <div class="space-y-5">
+      <div>
+        <%= form.label :purpose, class: label_class do %>
+          投稿の目的<%= publish_required %>
+        <% end %>
+        <%= form.text_area :purpose,
+                           required: true,
+                           rows: 2,
+                           class: "#{input_base} resize-y #{post.errors[:purpose].any? ? input_error : ''}",
+                           placeholder: "例: ○○○を分かりやすく説明したい" %>
+        <p class="<%= help_text %>">この投稿で何を伝えたいか、具体的な目的を記入してください。</p>
+      </div>
 
-  <div>
-    <%= render 'category_select', form: form, post: post, required: true %>
-  </div>
+      <div>
+        <%= form.label :target_audience, class: label_class do %>
+          対象読者<%= publish_required %>
+        <% end %>
+        <%= form.text_field :target_audience,
+                            required: true,
+                            class: "#{input_base} #{post.errors[:target_audience].any? ? input_error : ''}",
+                            placeholder: "例: このサイトに訪れた人" %>
+        <p class="<%= help_text %>">どのような読者に向けた内容かを記入してください。</p>
+      </div>
 
-  <div>
-    <%= form.label :target_audience, class: "text-sm font-medium text-slate-700" do %>
-      対象読者
-      <span class="text-rose-500">*</span>
-      <small class="text-slate-400">(公開時は必須)</small>
-    <% end %>
-    <%= form.text_field :target_audience,
-                        required: true,
-                        class: "#{input_base} #{post.errors[:target_audience].any? ? input_error : ''}",
-                        placeholder: "例: このサイトに訪れた人" %>
-    <p class="#{help_text}">どのような読者に向けた内容かを記入してください。</p>
-  </div>
+      <div>
+        <%= form.label :expected_outcome, "期待する成果", class: label_class %>
+        <%= form.text_area :expected_outcome,
+                           rows: 2,
+                           class: "#{input_base} resize-y",
+                           placeholder: "例: 読者が○○○を理解できる" %>
+        <p class="<%= help_text %>">読者にどうなってほしいかを記入してください。</p>
+      </div>
+    </div>
+  </section>
 
-  <div>
-    <%= form.label :expected_outcome, "期待する成果", class: "text-sm font-medium text-slate-700" %>
-    <%= form.text_area :expected_outcome,
-                       rows: 1,
-                       class: input_base,
-                       placeholder: "例: 読者が○○○を知った、理解して欲しい" %>
-    <p class="#{help_text}">読者にどうなってほしいかを記入してください。</p>
-  </div>
-
-  <div>
-    <%= render 'thumbnail_upload_section', form: form, post: post %>
-  </div>
-
-  <div>
-    <%= render 'image_upload_section', form: form, post: post %>
-  </div>
-
-  <div>
-    <%= render 'video_upload_section', form: form, post: post %>
-  </div>
-
-  <div>
-    <%= render 'upload_progress' %>
-  </div>
+  <section class="<%= card %>">
+    <h2 class="<%= card_title %>"><i class="fas fa-photo-film text-brand-600"></i>メディア</h2>
+    <div class="space-y-6">
+      <div>
+        <%= render 'image_upload_section', form: form, post: post %>
+      </div>
+      <div>
+        <%= render 'video_upload_section', form: form, post: post %>
+      </div>
+      <%= render 'upload_progress' %>
+    </div>
+  </section>
 </div>
