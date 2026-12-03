@@ -55,66 +55,6 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal @user, created_post.user
   end
 
-  test "投稿作成時にサムネイル画像をアップロードでき、一覧に表示されること" do
-    sign_in @user
-
-    post posts_path, params: {
-      post: {
-        title: "サムネイル付き投稿",
-        content: "内容",
-        purpose: "テスト目的",
-        target_audience: "テストユーザー",
-        category_id: @category.id,
-        post_type_id: post_types(:tutorial).id,
-        thumbnail: fixture_file_upload("test_image.jpg", "image/jpeg")
-      }
-    }
-
-    created_post = Post.last
-    assert_redirected_to created_post
-    assert created_post.thumbnail.attached?
-
-    get posts_path
-    assert_response :success
-    assert_match created_post.thumbnail.blob.filename.to_s, response.body
-  end
-
-  test "画像以外のファイルはサムネイルにできないこと" do
-    sign_in @user
-
-    assert_no_difference("Post.count") do
-      post posts_path, params: {
-        post: {
-          title: "動画サムネイル",
-          content: "内容",
-          purpose: "テスト目的",
-          target_audience: "テストユーザー",
-          category_id: @category.id,
-          post_type_id: post_types(:tutorial).id,
-          thumbnail: fixture_file_upload("test_video.mp4", "video/mp4")
-        }
-      }
-    end
-
-    assert_response :unprocessable_entity
-  end
-
-  test "編集時にサムネイルを差し替え・削除できること" do
-    sign_in @user
-    @post.thumbnail.attach(io: file_fixture("test_image.jpg").open, filename: "old.jpg", content_type: "image/jpeg")
-
-    patch post_path(@post), params: {
-      post: { thumbnail: fixture_file_upload("test_image.jpg", "image/jpeg") }
-    }
-    assert_equal "test_image.jpg", @post.reload.thumbnail.filename.to_s
-
-    patch post_path(@post), params: { post: { title: "タイトル変更のみ" } }
-    assert @post.reload.thumbnail.attached?, "未選択時は既存のサムネイルを保持する"
-
-    patch post_path(@post), params: { post: { remove_thumbnail: "1" } }
-    assert_not @post.reload.thumbnail.attached?
-  end
-
   test "無効なデータで投稿作成が失敗すること" do
     sign_in @user
 

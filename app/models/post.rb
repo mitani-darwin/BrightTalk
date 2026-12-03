@@ -21,20 +21,6 @@ class Post < ApplicationRecord
   has_many_attached :images
   # Active Storage for videos
   has_many_attached :videos
-  # 一覧画面などで使うサムネイル画像（未設定時は本文の1枚目の画像を使う）
-  has_one_attached :thumbnail
-
-  THUMBNAIL_CONTENT_TYPES = %w[image/jpeg image/png image/webp image/gif].freeze
-  THUMBNAIL_MAX_SIZE = 10.megabytes
-
-  # フォームの「サムネイルを削除」チェックボックス用
-  attr_reader :remove_thumbnail
-
-  def remove_thumbnail=(value)
-    @remove_thumbnail = ActiveModel::Type::Boolean.new.cast(value)
-  end
-
-  before_save :purge_thumbnail_if_requested
 
   validates :title, presence: true, length: { maximum: 100 }, unless: :auto_saved_draft?
   validates :content, presence: true, unless: :auto_saved_draft?
@@ -42,7 +28,6 @@ class Post < ApplicationRecord
   validates :target_audience, presence: true, length: { maximum: 100 }, unless: :draft?
   validates :category_id, presence: true, unless: :draft?
   validates :post_type_id, presence: true, unless: :draft?
-  validate :thumbnail_must_be_valid_image
 
   # 投稿状態のenum定義
   enum :status, {
@@ -152,11 +137,9 @@ class Post < ApplicationRecord
 
   # 画像保存前の前処理（EXIF削除）
   def process_images_for_exif_removal
-    targets = images.attachments.to_a
-    targets << thumbnail.attachment if thumbnail.attached?
-    return if targets.empty?
+    return unless images.attached?
 
-    targets.each do |attachment|
+    images.each do |attachment|
       next unless attachment.blob&.content_type&.start_with?("image/")
       next if attachment.blob.metadata["exif_removed"] == true
 
@@ -267,26 +250,6 @@ class Post < ApplicationRecord
         Rails.logger.error "Stack trace: #{e.backtrace.first(3).join(", ")}"
       end
     end
-  end
-
-  def thumbnail_must_be_valid_image
-    return unless thumbnail.attached?
-
-    unless THUMBNAIL_CONTENT_TYPES.include?(thumbnail.blob.content_type)
-      errors.add(:thumbnail, "はPNG・JPEG・WebP・GIF形式の画像を選択してください")
-    end
-    if thumbnail.blob.byte_size > THUMBNAIL_MAX_SIZE
-      errors.add(:thumbnail, "のサイズは#{THUMBNAIL_MAX_SIZE / 1.megabyte}MB以下にしてください")
-    end
-  end
-
-  def purge_thumbnail_if_requested
-    return unless remove_thumbnail && thumbnail.attached?
-    # 新しいサムネイルが同時に選択された場合は置き換えを優先する
-    return if attachment_changes["thumbnail"].present?
-
-    # nil を代入すると保存後に添付が外れ、コミット後に blob が削除される（保存失敗時は何も消えない）
-    self.thumbnail = nil
   end
 
   # 動画保存後の非同期S3アップロード処理
