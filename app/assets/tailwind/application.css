@@ -1,6 +1,12 @@
 @config "../../../config/tailwind.config.js";
 @import "tailwindcss";
 
+/* ブラウザ標準の青いフォーカス枠・チェックボックスをテーマのゴールドに合わせる */
+@layer base {
+  .tw :focus-visible { outline-color: theme(colors.brand.500); }
+  .tw { accent-color: theme(colors.brand.600); }
+}
+
 @layer components {
   .tw .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg border border-transparent px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2;
@@ -8,7 +14,7 @@
   .tw .btn:hover {
     @apply -translate-y-0.5 shadow-soft;
   }
-  .tw .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-500; }
+  .tw .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700; }
   .tw .btn-secondary { @apply bg-white text-slate-800 border border-slate-300 hover:bg-slate-50; }
   .tw .btn-danger { @apply bg-red-600 text-white hover:bg-red-500; }
   .tw .btn-outline-primary { @apply border border-brand-500 bg-transparent text-brand-600 hover:bg-brand-50; }
@@ -16,7 +22,7 @@
   .tw .btn-outline-danger { @apply border border-rose-500 bg-white text-rose-600 hover:bg-rose-50; }
   .tw .btn-sm { @apply px-3 py-2 text-xs; }
   .tw .btn-lg { @apply px-5 py-3 text-base; }
-  .tw .btn-link { @apply text-brand-600 hover:text-brand-500; }
+  .tw .btn-link { @apply text-brand-600 hover:text-brand-700; }
   .tw .badge {
     @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold;
   }

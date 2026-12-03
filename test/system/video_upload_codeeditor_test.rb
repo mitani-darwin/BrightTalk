@@ -22,6 +22,23 @@ class VideoUploadCodeeditorTest < ApplicationSystemTestCase
     assert_content_editor_matches(/\[test_video\.mp4\]\(attachment:test_video\.mp4\)/)
   end
 
+  test "動画を複数選択すると全てアップロードされ、それぞれのMarkdownが挿入される" do
+    visit edit_post_path(@post)
+    set_content_editor_value("")
+
+    Dir.mktmpdir do |dir|
+      paths = %w[clip_a.mp4 clip_b.mp4].map do |name|
+        File.join(dir, name).tap { |path| FileUtils.cp(file_fixture("test_video.mp4"), path) }
+      end
+      attach_file "videoInput", paths
+
+      assert_content_editor_matches(/\[clip_a\.mp4\]\(attachment:clip_a\.mp4\)/)
+      assert_content_editor_matches(/\[clip_b\.mp4\]\(attachment:clip_b\.mp4\)/)
+      # 2本とも Direct Upload が終わり、signed_id がフォームに追加される
+      assert_selector "input[type=hidden][name='post[video_signed_ids][]']", visible: :hidden, count: 2, wait: 15
+    end
+  end
+
   test "既存動画の挿入ボタンが正常に動作する" do
     @post.videos.attach(
       io: File.open(Rails.root.join("test", "fixtures", "files", "test_video.mp4")),

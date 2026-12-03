@@ -46,7 +46,7 @@ main {
 }
 
 .CodeMirror {
-  border: 1px solid #dee2e6;
+  border: 1px solid #e6e0d4;
   border-radius: 0.375rem;
   font-size: 14px;
   font-family: "Monaco", "Menlo", "Ubuntu Mono", "Consolas", monospace;
@@ -57,24 +57,24 @@ main {
   overflow: hidden !important;
 }
 .CodeMirror.CodeMirror-focused {
-  border-color: #007bff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  border-color: #8a6a2b;
+  box-shadow: 0 0 0 0.2rem rgba(138, 106, 43, 0.25);
 }
 .CodeMirror .CodeMirror-gutters {
-  background-color: #f8f9fa;
-  border-right: 1px solid #dee2e6;
+  background-color: #faf8f4;
+  border-right: 1px solid #e6e0d4;
 }
 .CodeMirror .CodeMirror-linenumber {
-  color: #6c757d;
+  color: #6f6658;
 }
 .CodeMirror .CodeMirror-cursor {
-  border-left-color: #007bff;
+  border-left-color: #8a6a2b;
 }
 .CodeMirror .CodeMirror-selected {
-  background: rgba(0, 123, 255, 0.1);
+  background: rgba(138, 106, 43, 0.1);
 }
 .CodeMirror .CodeMirror-activeline-background {
-  background: rgba(0, 123, 255, 0.05);
+  background: rgba(138, 106, 43, 0.05);
 }
 .CodeMirror .CodeMirror-scroll {
   height: auto !important; /* 固定高さを削除 */
@@ -98,16 +98,16 @@ main {
   margin: 1rem 0;
 }
 .post-content table th, .post-content table td {
-  border: 1px solid #adb5bd;
+  border: 1px solid #d1c8b8;
   padding: 0.75rem;
   text-align: left;
 }
 .post-content table th {
-  background-color: #f8f9fa;
+  background-color: #faf8f4;
   font-weight: 600;
 }
 .post-content table tr:nth-child(even) {
-  background-color: #f8f9fa;
+  background-color: #faf8f4;
 }
 
 .hover-shadow {
@@ -209,7 +209,7 @@ main {
   text-align: center;
   margin-bottom: 40px;
   padding: 30px;
-  background: #f8f9fa;
+  background: #faf8f4;
   border-radius: 10px;
 }
 
@@ -222,7 +222,7 @@ main {
 }
 
 .posts-count {
-  color: #666;
+  color: #5c5448;
   margin-top: 10px;
 }
 
@@ -263,11 +263,11 @@ main {
 .post-title {
   font-size: 1.2em;
   margin-bottom: 10px;
-  color: #333;
+  color: #1f1c19;
 }
 
 .post-excerpt {
-  color: #666;
+  color: #5c5448;
   line-height: 1.5;
   margin-bottom: 15px;
 }
@@ -277,7 +277,7 @@ main {
   justify-content: space-between;
   align-items: center;
   font-size: 0.9em;
-  color: #888;
+  color: #6f6658;
 }
 
 .author-link {
@@ -303,7 +303,7 @@ main {
 .no-posts {
   text-align: center;
   padding: 60px 20px;
-  color: #666;
+  color: #5c5448;
 }
 
 .back-link {
@@ -312,8 +312,8 @@ main {
 }
 
 .no-image-placeholder {
-  background-color: #f8f9fa !important;
-  border: 2px dashed #dee2e6;
+  background-color: #faf8f4 !important;
+  border: 2px dashed #e6e0d4;
 }
 
 .post-thumbnail {
@@ -334,25 +334,25 @@ main {
 
 .user-posts-page .post-title-section {
   margin-bottom: 15px !important;
-  border-bottom: 3px solid #007bff !important;
+  border-bottom: 3px solid #8a6a2b !important;
   padding-bottom: 12px !important;
 }
 .user-posts-page .post-title {
   font-size: 1.5em !important;
   font-weight: bold !important;
-  color: #2c3e50 !important;
+  color: #1f1c19 !important;
   margin: 0 !important;
   line-height: 1.3 !important;
 }
 .user-posts-page .post-content-section {
   margin-bottom: 20px !important;
-  background-color: #f8f9fa !important;
+  background-color: #faf8f4 !important;
   border-radius: 8px !important;
   padding: 20px !important;
-  border-left: 4px solid #007bff !important;
+  border-left: 4px solid #8a6a2b !important;
 }
 .user-posts-page .post-excerpt {
-  color: #495057 !important;
+  color: #463f37 !important;
   line-height: 1.7 !important;
   margin: 0 !important;
   font-size: 1rem !important;
@@ -362,27 +362,27 @@ main {
   justify-content: space-between !important;
   align-items: center !important;
   padding: 15px 0 !important;
-  border-top: 2px solid #dee2e6 !important;
+  border-top: 2px solid #e6e0d4 !important;
   font-size: 0.9em !important;
   margin-top: 20px !important;
 }
 .user-posts-page .post-date-section {
   display: flex !important;
   align-items: center !important;
-  color: #007bff !important;
+  color: #8a6a2b !important;
   font-weight: 600 !important;
-  background-color: #e3f2fd !important;
+  background-color: #f4ead3 !important;
   padding: 8px 15px !important;
   border-radius: 20px !important;
 }
 .user-posts-page .post-date-section i {
   margin-right: 8px !important;
-  color: #007bff !important;
+  color: #8a6a2b !important;
 }
 .user-posts-page .post-category-section {
   display: flex !important;
   align-items: center !important;
-  background-color: #28a745 !important;
+  background-color: #765a26 !important;
   color: white !important;
   padding: 8px 15px !important;
   border-radius: 20px !important;
@@ -400,7 +400,7 @@ main {
   background: #ffffff;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
-  border-top: 1px solid #dee2e6;
+  border-top: 1px solid #e6e0d4;
 }
 
 #contentTextarea {
@@ -417,16 +417,16 @@ main {
   margin-bottom: 0.75rem;
   font-weight: 600;
   line-height: 1.25;
-  color: #2d3748;
+  color: #1f1c19;
 }
 .content-text h1 {
   font-size: 1.875rem;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 2px solid #e6e0d4;
   padding-bottom: 0.5rem;
 }
 .content-text h2 {
   font-size: 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e6e0d4;
   padding-bottom: 0.5rem;
 }
 .content-text h3 {
@@ -453,8 +453,8 @@ main {
   margin-bottom: 0.25rem;
 }
 .content-text blockquote {
-  border-left: 4px solid #007bff;
-  background-color: #f8f9fa;
+  border-left: 4px solid #8a6a2b;
+  background-color: #faf8f4;
   margin: 1rem 0;
   padding: 0.75rem 1rem;
   font-style: italic;
@@ -463,17 +463,17 @@ main {
   margin-bottom: 0;
 }
 .content-text code {
-  background-color: #f8f9fa;
-  border: 1px solid #e9ecef;
+  background-color: #faf8f4;
+  border: 1px solid #f3efe7;
   border-radius: 0.25rem;
-  color: #e83e8c;
+  color: #8c3b3b;
   font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
   font-size: 0.875rem;
   padding: 0.125rem 0.25rem;
 }
 .content-text pre {
-  background-color: #f8f9fa;
-  border: 1px solid #e9ecef;
+  background-color: #faf8f4;
+  border: 1px solid #f3efe7;
   border-radius: 0.5rem;
   overflow-x: auto;
   padding: 1rem;
@@ -483,7 +483,7 @@ main {
   background-color: transparent;
   border: none;
   padding: 0;
-  color: #495057;
+  color: #463f37;
 }
 .content-text table {
   border-collapse: collapse;
@@ -491,30 +491,30 @@ main {
   width: 100%;
 }
 .content-text table th, .content-text table td {
-  border: 1px solid #dee2e6;
+  border: 1px solid #e6e0d4;
   padding: 0.5rem;
   text-align: left;
 }
 .content-text table th {
-  background-color: #f8f9fa;
+  background-color: #faf8f4;
   font-weight: 600;
 }
 .content-text a {
-  color: #007bff;
+  color: #8a6a2b;
   text-decoration: none;
 }
 .content-text a:hover {
-  color: #0056b3;
+  color: #765a26;
   text-decoration: underline;
 }
 .content-text hr {
   border: none;
-  border-top: 2px solid #e9ecef;
+  border-top: 2px solid #f3efe7;
   margin: 2rem 0;
 }
 .content-text del {
   text-decoration: line-through;
-  color: #6c757d;
+  color: #6f6658;
 }
 .content-text strong, .content-text b {
   font-weight: 600;
@@ -605,7 +605,7 @@ main {
 .object-cover { object-fit: cover; }
 .avatar-50 { width: 50px; height: 50px; }
 .avatar-120 { width: 120px; height: 120px; }
-.user-header-hero { height: 300px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.user-header-hero { height: 300px; background: linear-gradient(135deg, #2e2a25 0%, #765a26 100%); }
 .header-overlay-gradient { background: linear-gradient(transparent, rgba(0,0,0,0.3)); }
 .profile-overlap { margin-top: -60px; position: relative; z-index: 1; }
 .text-shadow-soft { text-shadow: 0 1px 3px rgba(0,0,0,0.5); }

@@ -9,17 +9,15 @@ class FormUITest < ApplicationSystemTestCase
     @post_type = post_types(:tutorial)
   end
 
-  test "投稿ボタンとキャンセルボタンが内容欄の下に2列で表示されること" do
+  test "投稿ボタンとキャンセルボタンが内容欄の下に表示されること" do
     sign_in @user
     visit new_post_path
     wait_for_content_editor
 
-    # 右側のメイン列（内容欄と同じ列）にボタンがある
+    # メイン列（内容欄と同じ列）にボタンがある
     within "#formContainer .lg\\:col-span-8 .post-form-buttons" do
-      submit = find_button("投稿")
-      cancel = find_link("キャンセル")
-      assert_includes submit[:class], "flex-1", "投稿ボタンは均等幅で並ぶ"
-      assert_includes cancel[:class], "flex-1", "キャンセルボタンは均等幅で並ぶ"
+      assert_button "投稿"
+      assert_link "キャンセル"
     end
 
     # ボタンは内容欄より下にある

@@ -14,22 +14,36 @@
       theme: {
         extend: {
           colors: {
+            // config/tailwind.config.js と同じ配色
             brand: {
-              50: '#edf5ff',
-              100: '#d7e7ff',
-              200: '#b2ceff',
-              300: '#7fabff',
-              400: '#4a82ff',
-              500: '#2563eb',
-              600: '#1d4ed8',
-              700: '#1e3a8a',
-              800: '#172554',
-              900: '#0b1433'
+              50: '#fbf7ee',
+              100: '#f4ead3',
+              200: '#e8d5a8',
+              300: '#d8bb78',
+              400: '#c6a052',
+              500: '#a5843f',
+              600: '#8a6a2b',
+              700: '#765a26',
+              800: '#5a4420',
+              900: '#3d2e17'
+            },
+            slate: {
+              50: '#faf8f4',
+              100: '#f3efe7',
+              200: '#e6e0d4',
+              300: '#d1c8b8',
+              400: '#a89e8d',
+              500: '#6f6658',
+              600: '#5c5448',
+              700: '#463f37',
+              800: '#2e2a25',
+              900: '#1f1c19',
+              950: '#141210'
             }
           },
           boxShadow: {
-            card: '0 10px 30px rgba(15, 23, 42, 0.12)',
-            soft: '0 8px 20px rgba(15, 23, 42, 0.08)'
+            card: '0 10px 30px rgba(31, 28, 25, 0.10)',
+            soft: '0 8px 20px rgba(31, 28, 25, 0.07)'
           }
         }
       }
@@ -43,7 +57,7 @@
       .tw .btn:hover {
         @apply -translate-y-0.5 shadow-soft;
       }
-      .tw .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-500; }
+      .tw .btn-primary { @apply bg-brand-600 text-white hover:bg-brand-700; }
       .tw .btn-secondary { @apply bg-white text-slate-800 border border-slate-300 hover:bg-slate-50; }
       .tw .btn-danger { @apply bg-red-600 text-white hover:bg-red-500; }
       .tw .btn-outline-primary { @apply border border-brand-500 bg-transparent text-brand-600 hover:bg-brand-50; }
@@ -51,7 +65,7 @@
       .tw .btn-outline-danger { @apply border border-rose-500 bg-white text-rose-600 hover:bg-rose-50; }
       .tw .btn-sm { @apply px-3 py-2 text-xs; }
       .tw .btn-lg { @apply px-5 py-3 text-base; }
-      .tw .btn-link { @apply text-brand-600 hover:text-brand-500; }
+      .tw .btn-link { @apply text-brand-600 hover:text-brand-700; }
       .tw .badge {
         @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold;
       }
@@ -88,6 +102,10 @@
       .tw .bg-danger { @apply bg-rose-600 text-white; }
       .tw .toast-container { @apply fixed top-4 left-1/2 -translate-x-1/2 z-[1060] space-y-2; }
       .tw .toast { @apply flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-soft; }
+    }
+    @layer base {
+      .tw :focus-visible { outline-color: #a5843f; }
+      .tw { accent-color: #8a6a2b; }
     }
     @layer utilities {
       .tw .glass {

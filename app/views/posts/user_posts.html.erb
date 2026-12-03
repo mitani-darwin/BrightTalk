@@ -17,9 +17,9 @@
       <% @posts.each do |post| %>
         <div class="post-card">
           <%= link_to post_path(post), class: 'post-link' do %>
-            <% if post.thumbnail.attached? || post.images.attached? %>
+            <% if post.images.attached? %>
               <div class="post-image">
-                <%= image_tag(post.thumbnail.attached? ? post.thumbnail : post.images.first, alt: post.title, class: 'post-thumbnail') %>
+                <%= image_tag(post.images.first, alt: post.title, class: 'post-thumbnail') %>
               </div>
             <% end %>
             <div class="post-content">

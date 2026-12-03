@@ -55,66 +55,6 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal @user, created_post.user
   end
 
-  test "投稿作成時にサムネイル画像をアップロードでき、一覧に表示されること" do
-    sign_in @user
-
-    post posts_path, params: {
-      post: {
-        title: "サムネイル付き投稿",
-        content: "内容",
-        purpose: "テスト目的",
-        target_audience: "テストユーザー",
-        category_id: @category.id,
-        post_type_id: post_types(:tutorial).id,
-        thumbnail: fixture_file_upload("test_image.jpg", "image/jpeg")
-      }
-    }
-
-    created_post = Post.last
-    assert_redirected_to created_post
-    assert created_post.thumbnail.attached?
-
-    get posts_path
-    assert_response :success
-    assert_match created_post.thumbnail.blob.filename.to_s, response.body
-  end
-
-  test "画像以外のファイルはサムネイルにできないこと" do
-    sign_in @user
-
-    assert_no_difference("Post.count") do
-      post posts_path, params: {
-        post: {
-          title: "動画サムネイル",
-          content: "内容",
-          purpose: "テスト目的",
-          target_audience: "テストユーザー",
-          category_id: @category.id,
-          post_type_id: post_types(:tutorial).id,
-          thumbnail: fixture_file_upload("test_video.mp4", "video/mp4")
-        }
-      }
-    end
-
-    assert_response :unprocessable_entity
-  end
-
-  test "編集時にサムネイルを差し替え・削除できること" do
-    sign_in @user
-    @post.thumbnail.attach(io: file_fixture("test_image.jpg").open, filename: "old.jpg", content_type: "image/jpeg")
-
-    patch post_path(@post), params: {
-      post: { thumbnail: fixture_file_upload("test_image.jpg", "image/jpeg") }
-    }
-    assert_equal "test_image.jpg", @post.reload.thumbnail.filename.to_s
-
-    patch post_path(@post), params: { post: { title: "タイトル変更のみ" } }
-    assert @post.reload.thumbnail.attached?, "未選択時は既存のサムネイルを保持する"
-
-    patch post_path(@post), params: { post: { remove_thumbnail: "1" } }
-    assert_not @post.reload.thumbnail.attached?
-  end
-
   test "無効なデータで投稿作成が失敗すること" do
     sign_in @user
 
@@ -432,6 +372,45 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, @post.videos.count
   end
 
+  test "複数の動画を一度に投稿できること" do
+    sign_in @user
+    blobs = %w[first.mp4 second.mp4].map { |name| create_video_blob(name) }
+
+    post posts_path, params: {
+      post: {
+        title: "動画2本の投稿",
+        content: "[first.mp4](attachment:first.mp4)\n\n[second.mp4](attachment:second.mp4)",
+        purpose: "テスト目的",
+        target_audience: "テストユーザー",
+        category_id: @category.id,
+        post_type_id: post_types(:tutorial).id,
+        video_signed_ids: blobs.map(&:signed_id)
+      }
+    }
+
+    created_post = Post.last
+    assert_redirected_to created_post
+    assert_equal %w[first.mp4 second.mp4], created_post.videos.map { |v| v.filename.to_s }.sort
+
+    get post_path(created_post)
+    assert_select "[data-controller='video-player']", count: 2
+  end
+
+  test "投稿更新時に動画を追加しても既存の動画が残ること" do
+    sign_in @user
+    @post.videos.attach(create_video_blob("existing.mp4"))
+
+    patch post_path(@post), params: {
+      post: {
+        title: @post.title,
+        content: @post.content,
+        video_signed_ids: [ create_video_blob("added.mp4").signed_id ]
+      }
+    }
+
+    assert_equal %w[added.mp4 existing.mp4], @post.reload.videos.map { |v| v.filename.to_s }.sort
+  end
+
   test "自動保存機能が動作すること" do
     sign_in @user
 
@@ -741,5 +720,15 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to drafts_posts_path
     assert_match "1件の下書きを削除しました", flash[:notice]
     assert_not Post.exists?(draft.id) # 実在した投稿は削除される
+  end
+
+  private
+
+  def create_video_blob(filename)
+    ActiveStorage::Blob.create_and_upload!(
+      io: file_fixture("test_video.mp4").open,
+      filename: filename,
+      content_type: "video/mp4"
+    )
   end
 end

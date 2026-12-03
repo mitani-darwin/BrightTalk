@@ -8,7 +8,7 @@ class PostsController < ApplicationController
   def index
     # 公開済みの投稿のみ表示
     @posts = Post.published.includes(:user, :category, :tags, :likes, :bookmarks)
-                 .with_attached_thumbnail.with_attached_images.recent
+                 .with_attached_images.recent
 
     # カテゴリー・投稿タイプでの検索（個別に条件を適用）
     if params[:category_id].present?
@@ -71,7 +71,6 @@ class PostsController < ApplicationController
     @posts = @user.posts
                   .published
                   .includes(:category, :tags)
-                  .with_attached_thumbnail
                   .with_attached_images
                   .recent
 
@@ -492,7 +491,6 @@ class PostsController < ApplicationController
       :title, :content, :status, :category_id, :purpose, :target_audience,
       :post_type_id, :key_points, :expected_outcome, :meta_description,
       :og_title, :og_description, :og_image, :videos,
-      :thumbnail, :remove_thumbnail,
       images: [], videos: [], video_signed_ids: []
     )
 
@@ -517,9 +515,6 @@ class PostsController < ApplicationController
         attrs.delete(:video_signed_ids)
       end
     end
-
-    # サムネイル未選択（空文字）の場合は既存のサムネイルを保持する
-    attrs.delete(:thumbnail) if attrs.key?(:thumbnail) && attrs[:thumbnail].blank?
 
     attrs
   end
@@ -701,11 +696,7 @@ class PostsController < ApplicationController
 
     return unless videos_present || signed_ids_present
 
-    # 既存の動画を削除（新しい動画で置換）
-    if @post.persisted? && (@post.videos.attached? && (videos_present || signed_ids_present))
-      Rails.logger.info "Purging existing videos before attaching new ones"
-      @post.videos.purge
-    end
+    # 既存の動画は残し、新しい動画を追加する（不要な動画は編集画面の削除ボタンで個別に消す）
 
     # videosパラメータの処理（通常のファイルアップロード）
     if videos_present
