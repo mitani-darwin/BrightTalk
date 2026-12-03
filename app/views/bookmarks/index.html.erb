@@ -61,7 +61,7 @@
               <span class="block text-xs font-semibold uppercase tracking-wide text-slate-400">カテゴリー</span>
               <span class="mt-1 block text-sm text-slate-700">
                 <% if post.category %>
-                  <%= link_to post.category.full_name, posts_path(category_id: post.category.id), class: "text-brand-600 hover:text-brand-500" %>
+                  <%= link_to post.category.full_name, posts_path(category_id: post.category.id), class: "text-brand-600 hover:text-brand-700" %>
                 <% else %>
                   <span class="text-slate-400">未分類</span>
                 <% end %>
@@ -127,7 +127,7 @@
       <h4 class="mt-4 text-lg font-semibold text-slate-500">ブックマークがまだありません</h4>
       <p class="mt-2 text-sm text-slate-500">気になる投稿のブックマークボタンを押して、あとで読み返しましょう。</p>
       <div class="mt-6">
-        <%= link_to "投稿一覧を見る", posts_path, class: "inline-flex items-center rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-500" %>
+        <%= link_to "投稿一覧を見る", posts_path, class: "inline-flex items-center rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700" %>
       </div>
     </div>
   <% end %>
