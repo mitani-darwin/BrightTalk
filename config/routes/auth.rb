@@ -12,7 +12,6 @@ Rails.application.routes.draw do
   devise_scope :user do
     # Sessions
     get "users/sign_in", to: "users/sessions#new", as: :new_user_session
-    post "users/sign_in", to: "users/sessions#create", as: :user_session
     delete "users/sign_out", to: "users/sessions#destroy", as: :destroy_user_session
 
     # Registrations
