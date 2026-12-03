@@ -696,11 +696,7 @@ class PostsController < ApplicationController
 
     return unless videos_present || signed_ids_present
 
-    # 既存の動画を削除（新しい動画で置換）
-    if @post.persisted? && (@post.videos.attached? && (videos_present || signed_ids_present))
-      Rails.logger.info "Purging existing videos before attaching new ones"
-      @post.videos.purge
-    end
+    # 既存の動画は残し、新しい動画を追加する（不要な動画は編集画面の削除ボタンで個別に消す）
 
     # videosパラメータの処理（通常のファイルアップロード）
     if videos_present
