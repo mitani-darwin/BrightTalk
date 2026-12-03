@@ -23,6 +23,22 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_match @post.content, response.body
   end
 
+  test "投稿詳細に要点・目次・著者を表示し、削除はJSなしでも動くフォームであること" do
+    @post.update!(user: @user, key_points: "1. 要点A\n2. 要点B",
+                  content: "## 見出し1\n\n本文\n\n## 見出し2\n\n本文")
+    sign_in @user
+
+    get post_path(@post)
+
+    assert_response :success
+    assert_select "section", text: /この記事のポイント/
+    assert_select "li span", text: "要点A"
+    assert_select "nav[aria-label='目次'] a[href='#section-2']", text: "見出し2"
+    assert_select ".article-body h2#section-1", text: "見出し1"
+    assert_select "a[href='#{user_posts_path(@user)}']", minimum: 1
+    assert_select "form[action='#{post_path(@post)}'] input[name='_method'][value='delete']"
+  end
+
   test "ログインユーザーが新規投稿ページにアクセスできること" do
     sign_in @user
     get new_post_path

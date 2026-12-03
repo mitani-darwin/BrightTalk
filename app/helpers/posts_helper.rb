@@ -38,6 +38,33 @@ module PostsHelper
     nil
   end
 
+  # 本文 HTML の h2/h3 に id を付け、目次の項目と一緒に返す。
+  # 戻り値: [id 付きの HTML, [{ level: 2, id: "section-1", text: "見出し" }, ...]]
+  def post_body_with_toc(post)
+    html = post_body_html(post)
+    return [ html, [] ] if html.blank?
+
+    fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+    toc = fragment.css("h2, h3").each_with_index.map do |heading, index|
+      heading["id"] = "section-#{index + 1}"
+      { level: heading.name.delete("h").to_i, id: heading["id"], text: heading.text.strip }
+    end
+    # 幅の広い表は枠の中で横スクロールさせる
+    fragment.css("table").each { |table| table.wrap('<div class="table-wrap"></div>') }
+    [ fragment.to_html.html_safe, toc ]
+  end
+
+  # 日本語の本文を1分あたり約500文字として読了時間（分）を出す
+  def post_reading_minutes(post)
+    text = strip_tags(post.content.to_s).gsub(/\s+/, "")
+    [ (text.length / 500.0).ceil, 1 ].max
+  end
+
+  # 「要点・ポイント」を行ごとに分け、先頭の記号や番号を取り除く
+  def post_key_point_items(post)
+    post.key_points.to_s.lines.map { |line| line.strip.sub(/\A(?:[-*・●]|\d+[.)．、])\s*/, "") }.reject(&:blank?)
+  end
+
   def post_body_html(post)
     html = if post.respond_to?(:body_html) && post.body_html.present?
       post.body_html
