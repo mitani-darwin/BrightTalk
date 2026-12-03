@@ -12,7 +12,6 @@ class Users::SessionsController < Devise::SessionsController
           resource: resource_name,
           csrf_token: form_authenticity_token,
           endpoints: {
-            session_create: session_path(resource_name),
             passkey_auth_options: auth_options_passkey_authentications_path,
             passkey_auth_create: passkey_authentications_path
           },

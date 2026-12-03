@@ -3,7 +3,7 @@ class User < ApplicationRecord
   friendly_id :name, use: :slugged
 
   devise :database_authenticatable, :registerable, :confirmable,
-         :recoverable, :rememberable
+         :rememberable
 
   has_many :posts, dependent: :destroy
   has_many :comments, dependent: :destroy

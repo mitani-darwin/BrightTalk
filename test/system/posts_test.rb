@@ -26,17 +26,6 @@ class PostsTest < ApplicationSystemTestCase
     assert_equal "Test post content", Post.find_by!(title: "Test Post Title").content
   end
 
-  test "手動ログイン時に投稿を作成できること" do
-    login_through_form(@user)
-
-    visit new_post_path
-    fill_in_basic_post_fields("Manual Login Test Post", "Manual login test content")
-    click_button "投稿"
-
-    assert_text "投稿が作成されました"
-    assert_text "Manual Login Test Post"
-  end
-
   # === Upload Functionality System Tests ===
 
   test "画像アップロード機能が正常に動作すること" do

@@ -30,31 +30,6 @@ class DeviseMailer < Devise::Mailer
     end
   end
 
-  def reset_password_instructions(record, token, opts = {})
-    @token = token
-    @resource = record
-    @email = record.email
-    @user_name = record.name || record.email.split("@").first
-
-    headers = {
-      "X-MC-Subaccount" => "password-reset",
-      "X-MC-Metadata" => {
-        "user_id" => record.id,
-        "email_type" => "password_reset",
-        "created_at" => Time.current.iso8601
-      }.to_json
-    }
-
-    mail(
-      to: record.email,
-      subject: "【BrightTalk】パスワード再設定のご案内",
-      headers: headers
-    ) do |format|
-      format.html { render "reset_password_instructions" }
-      format.text { render "reset_password_instructions" }
-    end
-  end
-
   def passkey_registration_completed(record, opts = {})
     @resource = record
     @email = record.email

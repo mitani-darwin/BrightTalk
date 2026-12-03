@@ -21,21 +21,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     puts "Could not take screenshot: #{e.message}"
   end
 
-  # 画面のフォームからメールアドレスとパスワードでログインする。
-  # Devise の sign_in が内部で呼ぶ Warden の login_as(user, opts) と衝突しないよう別名にしている。
-  def login_through_form(user, password: "password123")
-    user.update!(password: password, password_confirmation: password)
-
-    visit new_user_session_path
-    # パスキーが既定のため、メール・パスワードの欄は「その他の方法でログイン」の中にある
-    find("summary", text: "その他の方法でログイン").click
-    fill_in "user[email]", with: user.email
-    fill_in "user[password]", with: password
-    click_button "メールとパスワードでログイン"
-
-    assert_no_current_path new_user_session_path, wait: 10
-  end
-
   # 投稿フォームの内容欄（CodeMirror）の初期化を待つ
   def wait_for_content_editor
     assert_selector "[data-controller~='code-editor'][data-codemirror-ready='true']", wait: 10
