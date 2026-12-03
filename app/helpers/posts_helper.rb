@@ -13,9 +13,20 @@ module PostsHelper
     text = post.summary if text.blank? && post.respond_to?(:summary)
     if text.blank?
       body = post.respond_to?(:body) ? post.body : post.respond_to?(:content) ? post.content : nil
-      text = strip_tags(body.to_s)
+      text = markdown_to_plain_text(body)
     end
     text.present? ? truncate(text, length: 140) : nil
+  end
+
+  # 一覧の抜粋用に、Markdown の記号や画像・動画の埋め込みを取り除いて1行の文章にする
+  def markdown_to_plain_text(markdown)
+    text = strip_media_from_content(markdown.to_s)
+    text = text.gsub(/^```.*?^```/m, " ")                 # コードブロック
+    text = text.gsub(/\[([^\]]*)\]\([^)]*\)/, '\1')       # リンクは文字だけ残す
+    text = text.gsub(/^\s{0,3}(?:#+|>+|[-*+]|\d+[.)])\s+/, "") # 見出し・引用・リストの記号
+    text = text.gsub(/^\s*\|?\s*:?-{3,}.*$/, "")          # 表の区切り行
+    text = text.gsub(/[*~`|]+/, "")                        # 強調・コード・表の記号（_ は solid_queue などの語を壊すので残す）
+    strip_tags(text).squish
   end
 
   def post_thumbnail_url(post)

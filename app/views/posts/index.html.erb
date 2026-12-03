@@ -1,65 +1,89 @@
-<div class="space-y-10">
-  <header class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-    <div class="space-y-2">
-      <h1 class="text-3xl font-semibold leading-tight tracking-tight text-slate-900">記事一覧</h1>
-      <p class="text-base leading-7 text-slate-600">最新の記事を読みやすいレイアウトでお届けします。</p>
-    </div>
-    <div class="w-full md:w-auto">
-      <%= form_with url: posts_path, method: :get, scope: nil, class: "flex w-full items-center gap-2" do |f| %>
-        <%= f.text_field :q,
-                         value: params[:q],
-                         placeholder: "記事を検索",
-                         class: "h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-base text-slate-700 shadow-sm focus:border-brand-400 focus:ring-2 focus:ring-brand-200 md:w-72" %>
-        <%= f.submit "検索", class: "h-11 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2" %>
-      <% end %>
+<% filtered = @category.present? || @post_type.present? || @tag.present? || @query.present? || params[:tag].present? %>
+<% posts = @posts.to_a %>
+<% featured_post = (!filtered && @posts.first_page? && posts.size >= 3) ? posts.shift : nil %>
+<% categories = Category.order(:name).limit(12).to_a %>
+
+<div class="mx-auto max-w-4xl space-y-10">
+  <header class="relative overflow-hidden rounded-3xl bg-slate-900 bg-[radial-gradient(circle_at_85%_0%,rgba(198,160,82,0.28),transparent_55%),radial-gradient(circle_at_30%_120%,rgba(216,187,120,0.12),transparent_50%)] px-6 py-12 text-white sm:px-12 sm:py-16">
+    <div class="relative">
+      <p class="flex items-center gap-3 text-[11px] font-semibold tracking-[0.3em] text-brand-300">
+        <span class="h-px w-8 bg-brand-400"></span>BRIGHTTALK JOURNAL
+      </p>
+      <h1 class="font-mincho mt-4 text-3xl font-bold tracking-tight sm:text-5xl">記事一覧</h1>
+      <p class="mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
+        開発の知見や日々の学びを、読みやすくお届けします。
+      </p>
     </div>
   </header>
 
-  <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-    <section class="space-y-6">
-      <% if @posts.any? %>
-        <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          <% @posts.each do |post| %>
-            <%= render "posts/post_card", post: post %>
-          <% end %>
-        </div>
-      <% else %>
-        <%= render "shared/empty_state" %>
+  <% if categories.any? %>
+    <nav class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="カテゴリー">
+      <% chip = "shrink-0 rounded-full border px-4 py-1.5 text-xs font-medium transition" %>
+      <% active_chip = "#{chip} border-slate-900 bg-slate-900 text-white" %>
+      <% inactive_chip = "#{chip} border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900" %>
+      <%= link_to "すべて", posts_path, class: @category.blank? && !filtered ? active_chip : inactive_chip %>
+      <% categories.each do |category| %>
+        <%= link_to category.full_name, posts_path(category_id: category.id), class: @category == category ? active_chip : inactive_chip %>
       <% end %>
+    </nav>
+  <% end %>
 
-      <div class="flex justify-center pt-4">
-        <%= render "shared/pagination", collection: @posts %>
+  <% if filtered %>
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4">
+      <p class="text-sm text-slate-700">
+        <% if @query.present? %>
+          「<span class="font-semibold text-slate-900"><%= @query %></span>」の検索結果
+        <% elsif @tag.present? || params[:tag].present? %>
+          <span class="font-semibold text-slate-900">#<%= @tag&.name || params[:tag] %></span> の記事
+        <% elsif @category.present? %>
+          <span class="font-semibold text-slate-900"><%= @category.full_name %></span> の記事
+        <% elsif @post_type.present? %>
+          <span class="font-semibold text-slate-900"><%= @post_type.display_name %></span> の記事
+        <% end %>
+        <span class="ml-2 text-slate-400"><%= @posts.total_count %>件</span>
+      </p>
+      <%= link_to posts_path, class: "inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 transition hover:text-slate-900" do %>
+        <i class="fas fa-xmark"></i>絞り込みを解除
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if featured_post %>
+    <%= render "posts/post_card", post: featured_post, featured: true %>
+  <% end %>
+
+  <% if posts.any? %>
+    <div class="flex flex-col gap-5">
+      <% posts.each do |post| %>
+        <%= render "posts/post_card", post: post %>
+      <% end %>
+    </div>
+  <% elsif featured_post.nil? %>
+    <% if filtered %>
+      <div class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+        <p class="font-mincho text-xl text-slate-900">該当する記事が見つかりませんでした</p>
+        <p class="mt-2 text-sm text-slate-500">キーワードや条件を変えてお試しください。</p>
+      </div>
+    <% else %>
+      <%= render "shared/empty_state" %>
+    <% end %>
+  <% end %>
+
+  <div class="flex justify-center pt-2">
+    <%= render "shared/pagination", collection: @posts %>
+  </div>
+
+  <% popular_tags = Tag.joins(:post_tags).group(:id).order(Arel.sql("COUNT(post_tags.id) DESC")).limit(16).to_a %>
+  <% if popular_tags.any? %>
+    <section class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+      <h2 class="flex items-center gap-3 text-[11px] font-semibold tracking-[0.2em] text-slate-500">
+        <span class="h-px w-8 bg-brand-400"></span>タグから探す
+      </h2>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <% popular_tags.each do |tag| %>
+          <%= link_to "##{tag.name}", posts_path(tag: tag.name), class: "rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600 transition hover:border-brand-300 hover:text-brand-700 #{'border-brand-300 bg-brand-50 text-brand-800' if @tag == tag}" %>
+        <% end %>
       </div>
     </section>
-
-    <aside class="hidden lg:block">
-      <div class="sticky top-24 space-y-6">
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 class="text-sm font-semibold uppercase tracking-widest text-slate-500">カテゴリー</h2>
-          <div class="mt-4 space-y-2 text-sm">
-            <% if defined?(Category) && Category.exists? %>
-              <% Category.order(:name).limit(8).each do |category| %>
-                <%= link_to category.full_name, posts_path(category_id: category.id), class: "block rounded-lg px-3 py-2 text-slate-700 transition hover:bg-slate-50 hover:text-slate-900" %>
-              <% end %>
-            <% else %>
-              <p class="text-slate-500">カテゴリーはまだありません。</p>
-            <% end %>
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 class="text-sm font-semibold uppercase tracking-widest text-slate-500">人気タグ</h2>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <% if defined?(Tag) && Tag.exists? %>
-              <% Tag.order(:name).limit(10).each do |tag| %>
-                <%= link_to "##{tag.name}", posts_path(tag: tag.name), class: "inline-flex items-center rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50" %>
-              <% end %>
-            <% else %>
-              <span class="text-sm text-slate-500">タグはまだありません。</span>
-            <% end %>
-          </div>
-        </div>
-      </div>
-    </aside>
-  </div>
+  <% end %>
 </div>

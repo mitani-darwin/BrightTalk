@@ -36,6 +36,19 @@ class PostsController < ApplicationController
       end
     end
 
+    # キーワード検索（ヘッダーの検索欄は search、旧一覧ページの検索欄は q で送ってくる）
+    @query = (params[:search].presence || params[:q].presence)&.strip
+    if @query.present?
+      keyword = "%#{Post.sanitize_sql_like(@query)}%"
+      @posts = @posts.where("posts.title LIKE :keyword OR posts.content LIKE :keyword", keyword: keyword)
+    end
+
+    # タグでの絞り込み（includes(:tags) を崩さないよう id のサブクエリで絞る）
+    if params[:tag].present?
+      @tag = Tag.find_by(name: params[:tag])
+      @posts = @tag ? @posts.where(id: @tag.posts.select(:id)) : @posts.none
+    end
+
     @posts = @posts.page(params[:page]).per(10)
 
     # JSON形式のリクエストに対応
