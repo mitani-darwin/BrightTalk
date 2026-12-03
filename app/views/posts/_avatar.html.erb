@@ -1,0 +1,6 @@
+<%# ユーザーのアバター。画像が無ければ名前の頭文字を表示する（locals: user, size_class, text_class） %>
+<% if user&.avatar&.attached? %>
+  <%= image_tag user.avatar, alt: user.name, class: "#{size_class} shrink-0 rounded-full object-cover ring-1 ring-slate-200" %>
+<% else %>
+  <span class="<%= size_class %> <%= text_class %> inline-flex shrink-0 items-center justify-center rounded-full bg-slate-900 font-semibold text-brand-200" aria-hidden="true"><%= (user&.name.presence || "?").first %></span>
+<% end %>
