@@ -16,6 +16,40 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_match @post.title, response.body
   end
 
+  test "投稿一覧に投稿の目的と対象読者が表示されること" do
+    @post.update!(purpose: "Solid Queue の導入手順を伝えたい", target_audience: "Rails 初心者")
+
+    get posts_path
+
+    assert_select "article dl div", text: /目的\s*Solid Queue の導入手順を伝えたい/
+    assert_select "article dl div", text: /対象読者\s*Rails 初心者/
+  end
+
+  test "ヘッダーの検索欄（search）と旧検索欄（q）のどちらでもタイトル・本文を検索できること" do
+    get posts_path(search: "First")
+    assert_response :success
+    assert_select "h2 a", text: "First Post"
+    assert_select "h2 a", text: "Another Post", count: 0
+    assert_match "の検索結果", response.body
+
+    get posts_path(q: "another test post content")
+    assert_select "h2 a", text: "Another Post"
+    assert_select "h2 a", text: "First Post", count: 0
+  end
+
+  test "タグで絞り込めること" do
+    tag = Tag.create!(name: "Rails")
+    @post.tags << tag
+
+    get posts_path(tag: "Rails")
+    assert_select "h2 a", text: "First Post"
+    assert_select "h2 a", text: "Another Post", count: 0
+
+    get posts_path(tag: "存在しないタグ")
+    assert_select "h2 a", count: 0
+    assert_match "該当する記事が見つかりませんでした", response.body
+  end
+
   test "投稿詳細が表示されること" do
     get post_path(@post)
     assert_response :success

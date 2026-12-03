@@ -32,6 +32,26 @@ class PostsHelperTest < ActionView::TestCase
     assert_equal 1, post_reading_minutes(@post)
   end
 
+  test "一覧の抜粋から Markdown の記号や画像・動画を取り除くこと" do
+    markdown = <<~MD
+      ## はじめに
+
+      **Rails** の `solid_queue` を使います。[公式](https://example.com)も参照。
+
+      ![画像](attachment:a.png)
+      [clip.mp4](attachment:clip.mp4)
+
+      - 手順1
+      > 引用
+
+      ```ruby
+      puts "code"
+      ```
+    MD
+
+    assert_equal "はじめに Rails の solid_queue を使います。公式も参照。 手順1 引用", markdown_to_plain_text(markdown)
+  end
+
   test "要点を行ごとに分け、先頭の番号や記号を取り除くこと" do
     @post.key_points = "1. 環境構築\n- コマンド\n・エラー対処\n\n"
 
