@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_27_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_000000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -76,14 +76,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_27_000000) do
     t.index ["parent_id"], name: "index_categories_on_parent_id"
   end
 
+  create_table "comment_reports", force: :cascade do |t|
+    t.integer "comment_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["comment_id", "user_id"], name: "index_comment_reports_on_comment_id_and_user_id", unique: true
+    t.index ["comment_id"], name: "index_comment_reports_on_comment_id"
+    t.index ["user_id"], name: "index_comment_reports_on_user_id"
+  end
+
   create_table "comments", force: :cascade do |t|
     t.string "client_ip"
     t.text "content"
     t.datetime "created_at", null: false
+    t.datetime "hidden_at"
     t.integer "post_id", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["post_id"], name: "index_comments_on_post_id"
+    t.index ["user_id", "created_at"], name: "index_comments_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_comments_on_user_id"
   end
 
@@ -225,6 +237,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_27_000000) do
   add_foreign_key "bookmarks", "posts"
   add_foreign_key "bookmarks", "users"
   add_foreign_key "categories", "categories", column: "parent_id"
+  add_foreign_key "comment_reports", "comments"
+  add_foreign_key "comment_reports", "users"
   add_foreign_key "comments", "posts"
   add_foreign_key "comments", "users"
   add_foreign_key "likes", "posts"

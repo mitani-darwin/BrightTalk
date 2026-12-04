@@ -5,7 +5,10 @@
 <% author = @post.user %>
 <% body_html, toc = post_body_with_toc(@post) %>
 <% key_points = post_key_point_items(@post) %>
-<% comments_count = @post.comments.count %>
+<%# 通報で非表示になったコメントは、書いた本人にだけ表示する %>
+<% comments = @post.comments.includes(:user).ordered_for_display.to_a.select { |c| !c.hidden? || (user_signed_in? && c.user_id == current_user.id) } %>
+<% comments_count = comments.count { |c| !c.hidden? } %>
+<% reported_comment_ids = user_signed_in? ? current_user.comment_reports.where(comment_id: comments.map(&:id)).pluck(:comment_id) : [] %>
 <% is_owner = user_signed_in? && current_user == author %>
 
 <div class="pb-6">
@@ -232,9 +235,9 @@
           </div>
         <% end %>
 
-        <% if comments_count.positive? %>
+        <% if comments.any? %>
           <ul class="mt-8 divide-y divide-slate-100 border-t border-slate-100">
-            <% @post.comments.includes(:user).merge(Comment.ordered_for_display).each do |comment| %>
+            <% comments.each do |comment| %>
               <li class="flex gap-3 py-5">
                 <%= render "posts/avatar", user: comment.user, size_class: "h-9 w-9", text_class: "text-xs" %>
                 <div class="min-w-0 flex-1">
@@ -246,10 +249,24 @@
                         <%= button_to "削除", post_comment_path(@post, comment), method: :delete,
                                       form: { data: { turbo_confirm: "コメントを削除しますか？" } },
                                       class: "cursor-pointer border-0 bg-transparent p-0 text-xs text-rose-500 hover:text-rose-700" %>
+                      <% elsif user_signed_in? && reported_comment_ids.include?(comment.id) %>
+                        <span>通報済み</span>
+                      <% elsif user_signed_in? %>
+                        <%= button_to post_comment_report_path(@post, comment),
+                                      form: { data: { turbo_confirm: "このコメントを誹謗中傷・不適切な内容として通報しますか？" } },
+                                      class: "inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-xs text-slate-400 hover:text-rose-600",
+                                      title: "通報する" do %>
+                          <i class="far fa-flag"></i>通報
+                        <% end %>
                       <% end %>
                     </div>
                   </div>
-                  <div class="mt-1.5 text-sm leading-relaxed text-slate-700"><%= simple_format(h(comment.content)) %></div>
+                  <% if comment.hidden? %>
+                    <p class="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-medium text-rose-700">
+                      <i class="fas fa-eye-slash"></i>複数の通報があったため、このコメントは他の人には表示されていません
+                    </p>
+                  <% end %>
+                  <div class="mt-1.5 text-sm leading-relaxed <%= comment.hidden? ? 'text-slate-400' : 'text-slate-700' %>"><%= simple_format(h(comment.content)) %></div>
                 </div>
               </li>
             <% end %>

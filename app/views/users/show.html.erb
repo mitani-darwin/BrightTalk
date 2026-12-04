@@ -129,7 +129,7 @@
                       <span><i class="fas fa-folder mr-1"></i><%= post.category.name %></span>
                     <% end %>
                     <span><i class="fas fa-heart mr-1"></i><%= post.likes.count %></span>
-                    <span><i class="fas fa-comment mr-1"></i><%= post.comments.count %></span>
+                    <span><i class="fas fa-comment mr-1"></i><%= post.comments.visible.count %></span>
                   </div>
                   <p class="mt-2 text-sm text-slate-500"><%= truncate(strip_tags(post.content_as_html), length: 100) %></p>
                 </div>
