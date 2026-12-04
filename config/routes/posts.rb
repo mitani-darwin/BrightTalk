@@ -27,7 +27,10 @@ Rails.application.routes.draw do
     # いいね機能を追加
     resources :likes, only: [ :create, :destroy ]
     resources :bookmarks, only: [ :create, :destroy ]
-    resources :comments, only: [ :create, :destroy ]
+    resources :comments, only: [ :create, :destroy ] do
+      # コメントの通報（誹謗中傷対策）
+      resource :report, only: [ :create ], controller: "comment_reports"
+    end
   end
 
   # ユーザーごとの投稿一覧

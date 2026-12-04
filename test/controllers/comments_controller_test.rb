@@ -7,10 +7,12 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
     @another_user = users(:another_user)
     @post = posts(:first_post)
     @ios_headers = { "X-Client-Platform" => "BrightTalk-iOS" }
+    # 連投制限にかからないよう、既存コメントは1日前に書いたものにしておく
     @comment = Comment.create!(
       content: "テストコメント",
       user: @user,
-      post: @post
+      post: @post,
+      created_at: 1.day.ago
     )
   end
 
@@ -417,6 +419,77 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
     assert_difference("Comment.count", 1) do
       post post_comments_path(@post), params: { comment: { content: "この手順は古いバージョンでは動かないと思います" } }
     end
+  end
+
+  test "1分以内に続けてコメントすることはできないこと" do
+    sign_in @user
+
+    assert_difference("Comment.count", 1) do
+      post post_comments_path(@post), params: { comment: { content: "1件目" } }
+    end
+    assert_no_difference("Comment.count") do
+      post post_comments_path(@post), params: { comment: { content: "2件目" } }
+    end
+    follow_redirect!
+    assert_match "短時間に続けてコメントすることはできません", response.body
+  end
+
+  test "1分たてば次のコメントを投稿できること" do
+    sign_in @user
+    post post_comments_path(@post), params: { comment: { content: "1件目" } }
+
+    travel 61.seconds do
+      assert_difference("Comment.count", 1) do
+        post post_comments_path(@post), params: { comment: { content: "2件目" } }
+      end
+    end
+  end
+
+  test "1時間に10件を超えてコメントすることはできないこと" do
+    10.times { |i| Comment.create!(content: "過去のコメント#{i}", user: @user, post: @post, created_at: (i + 2).minutes.ago) }
+    sign_in @user
+
+    assert_no_difference("Comment.count") do
+      post post_comments_path(@post), params: { comment: { content: "11件目" } }
+    end
+    follow_redirect!
+    assert_match "短時間に続けてコメントすることはできません", response.body
+  end
+
+  test "連投制限は他のユーザーのコメントには影響しないこと" do
+    Comment.create!(content: "直前のコメント", user: @another_user, post: @post)
+    sign_in @user
+
+    assert_difference("Comment.count", 1) do
+      post post_comments_path(@post), params: { comment: { content: "別ユーザーのコメント" } }
+    end
+  end
+
+  test "通報で非表示になったコメントは他の人には表示されず、件数にも含まれないこと" do
+    @comment.update!(hidden_at: Time.current)
+    sign_in @another_user
+
+    get post_path(@post)
+    assert_no_match "テストコメント", response.body
+    assert_select "#comments h2", text: /0件/
+  end
+
+  test "通報で非表示になった自分のコメントは、本人には理由つきで表示されること" do
+    @comment.update!(hidden_at: Time.current)
+    sign_in @user
+
+    get post_path(@post)
+    assert_match "テストコメント", response.body
+    assert_match "このコメントは他の人には表示されていません", response.body
+  end
+
+  test "他人のコメントには通報ボタンが表示され、自分のコメントには表示されないこと" do
+    other_comment = Comment.create!(content: "他人のコメント", user: @another_user, post: @post)
+    sign_in @user
+
+    get post_path(@post)
+    assert_select "form[action='#{post_comment_report_path(@post, other_comment)}']"
+    assert_select "form[action='#{post_comment_report_path(@post, @comment)}']", count: 0
   end
 
   private

@@ -11,6 +11,12 @@ class CommentsController < ApplicationController
     # クライアントIP保存
     @comment.client_ip = request.remote_ip
 
+    if CommentRateLimit.new(current_user).exceeded?
+      Rails.logger.info("[CommentRateLimit] 連投のためコメント投稿を拒否しました user_id=#{current_user.id}")
+      redirect_to @post, alert: "短時間に続けてコメントすることはできません。しばらく時間をおいてから投稿してください。"
+      return
+    end
+
     if abusive_comment?
       redirect_to @post, alert: "誹謗中傷にあたる可能性のある表現が含まれているため、コメントを投稿できません。"
       return

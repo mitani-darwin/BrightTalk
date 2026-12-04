@@ -148,7 +148,7 @@ class PostsController < ApplicationController
             tags: @post.tags.pluck(:name),
             likes_count: @post.likes.count,
             bookmarks_count: @post.bookmarks.count,
-            comments_count: @post.comments.count,
+            comments_count: @post.comments.visible.count,
             image_urls: image_urls_for(@post),
             created_at: @post.created_at.strftime("%Y年%m月%d日 %H時%M分"),
             updated_at: @post.updated_at.strftime("%Y年%m月%d日 %H時%M分"),
