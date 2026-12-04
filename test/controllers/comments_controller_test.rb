@@ -421,6 +421,21 @@ class CommentsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "コメント入力欄の下に投稿者の IP アドレスが表示されること" do
+    sign_in @user
+
+    get post_path(@post), env: { "REMOTE_ADDR" => "198.51.100.7" }
+    assert_select "#comments form", text: /あなたの IP アドレス: 198\.51\.100\.7/
+  end
+
+  test "コメントと一緒に投稿者の IP アドレスが保存されること" do
+    sign_in @user
+
+    post post_comments_path(@post), params: { comment: { content: "IP 記録のテスト" } },
+                                     env: { "REMOTE_ADDR" => "198.51.100.7" }
+    assert_equal "198.51.100.7", Comment.last.client_ip
+  end
+
   test "1分以内に続けてコメントすることはできないこと" do
     sign_in @user
 
