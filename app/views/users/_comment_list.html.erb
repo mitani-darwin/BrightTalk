@@ -1,0 +1,59 @@
+<%#
+  マイページのコメント一覧
+  locals:
+    comments:   Kaminari でページ分けしたコメント
+    section_id: 見出し部分の id（ページ送り後にここへ戻る）
+    title:      見出し
+    icon:       見出しのアイコン（Font Awesome のクラス）
+    page_param: ページ番号のクエリパラメータ名
+    show_author: true ならコメントを書いた人を表示する
+    empty_text: コメントが無いときの文言
+%>
+<% show_author = local_assigns.fetch(:show_author, false) %>
+
+<div id="<%= section_id %>" class="scroll-mt-24 rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="flex items-baseline justify-between border-b border-slate-200 px-6 py-4">
+    <h3 class="text-base font-semibold text-slate-900">
+      <i class="<%= icon %> mr-2 text-slate-500"></i><%= title %>
+    </h3>
+    <span class="text-xs text-slate-500"><%= comments.total_count %>件</span>
+  </div>
+  <div class="px-6 py-6">
+    <% if comments.any? %>
+      <ul class="space-y-4">
+        <% comments.each do |comment| %>
+          <li id="<%= section_id %>-<%= comment.id %>" class="border-b border-slate-100 pb-4 last:border-none last:pb-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <% if comment.post %>
+                <%= link_to post_path(comment.post, anchor: "comments"), class: "min-w-0 truncate text-sm font-semibold text-slate-900 hover:text-brand-700" do %>
+                  <i class="far fa-file-lines mr-1 text-slate-400"></i><%= comment.post.title.presence || "無題" %>
+                <% end %>
+              <% end %>
+              <time datetime="<%= comment.created_at.iso8601 %>" class="shrink-0 text-xs text-slate-500"><%= comment.created_at.strftime("%Y/%m/%d %H:%M") %></time>
+            </div>
+            <% if show_author %>
+              <div class="mt-2 flex items-center gap-2 text-xs text-slate-600">
+                <%= render "posts/avatar", user: comment.user, size_class: "h-6 w-6", text_class: "text-[10px]" %>
+                <span class="font-semibold"><%= comment.user&.name || "匿名ユーザー" %></span>
+              </div>
+            <% end %>
+            <% if comment.hidden? %>
+              <p class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-medium text-rose-700">
+                <i class="fas fa-eye-slash"></i>複数の通報があったため、他の人には表示されていません
+              </p>
+            <% end %>
+            <p class="mt-2 line-clamp-3 whitespace-pre-line text-sm leading-relaxed <%= comment.hidden? ? 'text-slate-400' : 'text-slate-700' %>"><%= comment.content %></p>
+          </li>
+        <% end %>
+      </ul>
+      <div class="mt-6 flex justify-center">
+        <%= paginate comments, param_name: page_param, params: { anchor: section_id } %>
+      </div>
+    <% else %>
+      <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+        <i class="far fa-comment"></i><br>
+        <%= empty_text %>
+      </div>
+    <% end %>
+  </div>
+</div>
