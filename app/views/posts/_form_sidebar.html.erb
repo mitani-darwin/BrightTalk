@@ -31,6 +31,7 @@
         <% end %>
         <%= form.text_area :purpose,
                            required: true,
+                           maxlength: 200,
                            rows: 2,
                            class: "#{input_base} resize-y #{post.errors[:purpose].any? ? input_error : ''}",
                            placeholder: "例: ○○○を分かりやすく説明したい" %>
@@ -43,6 +44,7 @@
         <% end %>
         <%= form.text_field :target_audience,
                             required: true,
+                            maxlength: 100,
                             class: "#{input_base} #{post.errors[:target_audience].any? ? input_error : ''}",
                             placeholder: "例: このサイトに訪れた人" %>
         <p class="<%= help_text %>">どのような読者に向けた内容かを記入してください。</p>

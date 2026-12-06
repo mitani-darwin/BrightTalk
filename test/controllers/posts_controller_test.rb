@@ -121,6 +121,28 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "投稿を保存できなかったときは、本当の理由を項目名つきで表示すること" do
+    sign_in @user
+
+    assert_no_difference("Post.count") do
+      post posts_path, params: {
+        post: {
+          title: "タイトル",
+          content: "",
+          purpose: "あ" * 201,
+          target_audience: "読者",
+          category_id: @category.id,
+          post_type_id: post_types(:tutorial).id
+        }
+      }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "[role=alert] li", text: "本文を入力してください"
+    assert_select "[role=alert] li", text: /投稿の目的は200文字以内/
+    assert_no_match "必須項目を入力または選択してください", response.body
+  end
+
   test "投稿作成者が編集ページにアクセスできること" do
     sign_in @user
     get edit_post_path(@post)

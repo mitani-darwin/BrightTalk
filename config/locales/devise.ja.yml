@@ -9,8 +9,13 @@ ja:
     attributes:
       post:
         title: "タイトル"
-        content: "内容"
+        content: "本文"
+        purpose: "投稿の目的"
+        target_audience: "対象読者"
         category: "カテゴリー"
+        category_id: "カテゴリー"
+        post_type: "投稿タイプ"
+        post_type_id: "投稿タイプ"
         user: "投稿者"
         created_at: "作成日時"
         updated_at: "更新日時"

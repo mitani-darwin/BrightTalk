@@ -199,31 +199,31 @@
             {
                 field: 'purpose',
                 selector: 'textarea[name="post[purpose]"]',
-                message: '必須項目を入力または選択してください',
+                message: '投稿の目的を入力してください',
                 label: '投稿の目的'
             },
             {
                 field: 'post_type_id',
                 selector: 'select[name="post[post_type_id]"]',
-                message: '必須項目を入力または選択してください',
+                message: '投稿タイプを選択してください',
                 label: '投稿タイプ'
             },
             {
                 field: 'category_id',
                 selector: 'select[name="post[category_id]"]',
-                message: '必須項目を入力または選択してください',
+                message: 'カテゴリーを選択してください',
                 label: 'カテゴリー'
             },
             {
                 field: 'target_audience',
                 selector: 'input[name="post[target_audience]"]',
-                message: '必須項目を入力または選択してください',
+                message: '対象読者を入力してください',
                 label: '対象読者'
             },
             {
                 field: 'title',
                 selector: 'input[name="post[title]"]',
-                message: '必須項目を入力または選択してください',
+                message: 'タイトルを入力してください',
                 label: 'タイトル'
             }
         ];
@@ -292,7 +292,7 @@
         }, 300);
 
         // Show alert with generic message
-        showAlert('必須項目を入力または選択してください', 'danger');
+        showAlert(error.message, 'danger');
     }
 
     // Clear all validation errors
