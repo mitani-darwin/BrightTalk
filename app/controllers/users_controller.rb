@@ -34,6 +34,17 @@ class UsersController < ApplicationController
 
   def show
     @posts = @user.posts.includes(:user, :category, :tags).page(params[:page]).per(10)
+
+    # 自分のマイページにだけ、コメントの一覧を出す（通報で非表示になったものも含む）
+    if user_signed_in? && @user == current_user
+      # 自分の投稿についたコメント（誰が書いたものも含む）
+      @received_comments = Comment.joins(:post).where(posts: { user_id: current_user.id })
+                                  .includes(:post, :user).ordered_for_display
+                                  .page(params[:received_comments_page]).per(20)
+      # 自分が書いたコメント
+      @my_comments = current_user.comments.includes(:post).ordered_for_display
+                                 .page(params[:comments_page]).per(10)
+    end
   end
 
   # アカウント管理画面 - Passkeyに更新

@@ -144,6 +144,18 @@
         </div>
       </div>
 
+      <% if @received_comments %>
+        <%= render "users/comment_list", comments: @received_comments, section_id: "received-comments",
+                   title: "あなたの投稿へのコメント", icon: "fas fa-comments", page_param: :received_comments_page,
+                   show_author: true, empty_text: "あなたの投稿にはまだコメントがありません。" %>
+      <% end %>
+
+      <% if @my_comments %>
+        <%= render "users/comment_list", comments: @my_comments, section_id: "my-comments",
+                   title: "あなたのコメント", icon: "fas fa-comment", page_param: :comments_page,
+                   empty_text: "まだコメントがありません。" %>
+      <% end %>
+
       <div class="text-center">
         <%= link_to "トップページに戻る", root_path, class: "inline-flex items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-900" %>
       </div>
