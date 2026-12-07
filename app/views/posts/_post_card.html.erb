@@ -26,13 +26,14 @@
     <%= link_to post_title(post), post, class: "transition after:absolute after:inset-0 after:content-[''] group-hover:text-brand-800 focus-visible:outline-none" %>
   </h2>
 
-  <% details = { "目的" => post.purpose, "対象読者" => post.target_audience }.select { |_, value| value.present? } %>
+  <%# 目的は1行に省略し、対象読者は記載された内容をすべて（改行も含めて）表示する %>
+  <% details = { "目的" => [post.purpose, "line-clamp-1"], "対象読者" => [post.target_audience, "min-w-0 whitespace-pre-line break-words"] }.select { |_, (value, _)| value.present? } %>
   <% if details.any? %>
     <dl class="space-y-1.5 text-sm text-slate-700">
-      <% details.each do |label, value| %>
+      <% details.each do |label, (value, value_class)| %>
         <div class="flex min-w-0 items-baseline gap-2">
           <dt class="w-[4.5rem] shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-center text-[10px] font-semibold tracking-[0.1em] text-brand-800"><%= label %></dt>
-          <dd class="line-clamp-1"><%= value %></dd>
+          <dd class="<%= value_class %>"><%= value %></dd>
         </div>
       <% end %>
     </dl>

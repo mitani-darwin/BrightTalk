@@ -79,13 +79,12 @@
             </div>
             <div>
               <span class="block text-xs font-semibold uppercase tracking-wide text-slate-400">対象読者</span>
-              <span class="mt-1 block text-sm text-slate-700">
-                <% if post.target_audience.present? %>
-                  <%= truncate(post.target_audience, length: 60) %>
-                <% else %>
-                  <span class="text-slate-400">未設定</span>
-                <% end %>
-              </span>
+              <%# 対象読者は省略せず、記載された内容をすべて（改行も含めて）表示する %>
+              <% if post.target_audience.present? %>
+                <span class="mt-1 block whitespace-pre-line break-words text-sm text-slate-700"><%= post.target_audience %></span>
+              <% else %>
+                <span class="mt-1 block text-sm text-slate-400">未設定</span>
+              <% end %>
             </div>
           </div>
 
