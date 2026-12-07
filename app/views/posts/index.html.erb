@@ -56,7 +56,8 @@
     <%# スクロールで次のページを読み込んで、カードを追加していく（ページ送りは出さない） %>
     <% next_url = path_to_next_page(@posts) %>
     <div data-controller="infinite-scroll" data-infinite-scroll-next-url-value="<%= next_url %>">
-      <div class="grid gap-5 md:grid-cols-2" data-infinite-scroll-target="entries">
+      <%# 記事は画面幅に関係なく1カラムで縦に並べる %>
+      <div class="grid gap-5" data-infinite-scroll-target="entries">
         <% posts.each do |post| %>
           <%= render "posts/post_card", post: post %>
         <% end %>
