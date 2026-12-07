@@ -69,13 +69,12 @@
             </div>
             <div>
               <span class="block text-xs font-semibold uppercase tracking-wide text-slate-400">目的</span>
-              <span class="mt-1 block text-sm text-slate-700">
-                <% if post.purpose.present? %>
-                  <%= truncate(post.purpose, length: 80) %>
-                <% else %>
-                  <span class="text-slate-400">未設定</span>
-                <% end %>
-              </span>
+              <%# 目的は省略せず、記載された内容をすべて（改行も含めて）表示する %>
+              <% if post.purpose.present? %>
+                <span class="mt-1 block whitespace-pre-line break-words text-sm text-slate-700"><%= post.purpose.strip %></span>
+              <% else %>
+                <span class="mt-1 block text-sm text-slate-400">未設定</span>
+              <% end %>
             </div>
             <div>
               <span class="block text-xs font-semibold uppercase tracking-wide text-slate-400">対象読者</span>
