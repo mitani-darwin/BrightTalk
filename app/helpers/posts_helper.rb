@@ -29,26 +29,6 @@ module PostsHelper
     strip_tags(text).squish
   end
 
-  def post_thumbnail_url(post)
-    url = post.respond_to?(:thumbnail_url) ? post.thumbnail_url : nil
-    return url if url.present?
-
-    if post.respond_to?(:image)
-      image = post.image
-      if image.respond_to?(:attached?) && image.attached?
-        return url_for(image)
-      elsif image.present? && image.is_a?(String)
-        return image
-      end
-    end
-
-    if post.respond_to?(:images) && post.images.respond_to?(:attached?) && post.images.attached?
-      return url_for(post.images.first)
-    end
-
-    nil
-  end
-
   # 本文 HTML の h2/h3 に id を付け、目次の項目と一緒に返す。
   # 戻り値: [id 付きの HTML, [{ level: 2, id: "section-1", text: "見出し" }, ...]]
   def post_body_with_toc(post)
