@@ -8,9 +8,10 @@
     <%= form.text_field :title,
                         class: "mt-1 block w-full border-0 border-b border-slate-200 bg-transparent px-0 pb-3 pt-1 text-2xl font-semibold tracking-tight text-slate-900 placeholder:font-normal placeholder:text-slate-300 focus:border-brand-500 focus:outline-none focus:ring-0 sm:text-3xl #{post.errors[:title].any? ? input_error : ''}",
                         required: true,
+                        maxlength: 100,
                         placeholder: "タイトルを入力" %>
     <% if post.errors[:title].any? %>
-      <div class="mt-2 text-xs text-rose-500">必須項目を入力または選択してください</div>
+      <div class="mt-2 text-xs text-rose-500"><%= post.errors.full_messages_for(:title).first %></div>
     <% end %>
 
     <div class="mt-6">

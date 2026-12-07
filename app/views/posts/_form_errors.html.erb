@@ -1,7 +1,11 @@
+<%# 投稿を保存できなかった理由を、項目ごとにそのまま表示する %>
 <% if post.errors.any? %>
-  <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-    <ul class="list-disc pl-5">
-      <li>必須項目を入力または選択してください</li>
+  <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
+    <p class="font-semibold">投稿を保存できませんでした。次の項目を確認してください。</p>
+    <ul class="mt-2 list-disc pl-5">
+      <% post.errors.full_messages.uniq.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
     </ul>
   </div>
 <% end %>

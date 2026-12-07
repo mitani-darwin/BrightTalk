@@ -24,7 +24,7 @@ class Post < ApplicationRecord
 
   validates :title, presence: true, length: { maximum: 100 }, unless: :auto_saved_draft?
   validates :content, presence: true, unless: :auto_saved_draft?
-  validates :purpose, presence: true, length: { maximum: 200 }, unless: :draft?
+  validates :purpose, presence: true, length: { maximum: 500 }, unless: :draft?
   validates :target_audience, presence: true, length: { maximum: 100 }, unless: :draft?
   validates :category_id, presence: true, unless: :draft?
   validates :post_type_id, presence: true, unless: :draft?

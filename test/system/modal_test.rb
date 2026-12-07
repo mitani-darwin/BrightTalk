@@ -31,8 +31,8 @@ class ModalTest < ApplicationSystemTestCase
     stub_native_form_submit
     click_button "投稿"
 
-    assert_selector "#dynamicAlerts", text: "必須項目を入力または選択してください"
-    assert_selector ".js-validation-message", text: "必須項目を入力または選択してください"
+    assert_selector "#dynamicAlerts", text: "投稿の目的を入力してください"
+    assert_selector ".js-validation-message", text: "投稿の目的を入力してください"
     assert_selector "#updateProgressModal", visible: :hidden
     assert_not page.evaluate_script("window.__formSubmitted === true")
   end
