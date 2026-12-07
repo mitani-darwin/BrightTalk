@@ -16,6 +16,44 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_match @post.title, response.body
   end
 
+  test "投稿一覧はページ送りを出さず、スクロールで次のページを読み込む準備がされていること" do
+    12.times do |i|
+      Post.create!(user: @user, category: @category, post_type: post_types(:tutorial),
+                   title: "無限スクロール #{i}", content: "本文", purpose: "目的", target_audience: "読者",
+                   status: :published)
+    end
+
+    get posts_path
+
+    assert_response :success
+    next_url = css_select("[data-controller='infinite-scroll']").first["data-infinite-scroll-next-url-value"]
+    assert_equal({ "page" => "2" }, Rack::Utils.parse_query(URI(next_url).query))
+    assert_select "[data-infinite-scroll-target='entries'] article"
+    assert_select "[data-infinite-scroll-target='sentinel'] a[href=?]", next_url, text: "もっと見る"
+    assert_select "nav.pagination", false
+
+    # 最後のページには次のページの URL も「もっと見る」も出さない
+    last_page = (Post.published.count / 10.0).ceil
+    get posts_path(page: last_page)
+
+    assert_response :success
+    assert_select "[data-controller='infinite-scroll'][data-infinite-scroll-next-url-value='']"
+    assert_select "[data-infinite-scroll-target='sentinel']", false
+  end
+
+  test "絞り込み中の次のページの URL は絞り込み条件を引き継ぐこと" do
+    11.times do |i|
+      Post.create!(user: @user, category: @category, post_type: post_types(:tutorial),
+                   title: "カテゴリー #{i}", content: "本文", purpose: "目的", target_audience: "読者",
+                   status: :published)
+    end
+
+    get posts_path(category_id: @category.id)
+
+    next_url = css_select("[data-controller='infinite-scroll']").first["data-infinite-scroll-next-url-value"]
+    assert_equal({ "category_id" => @category.id.to_s, "page" => "2" }, Rack::Utils.parse_query(URI(next_url).query))
+  end
+
   test "投稿一覧に投稿の目的と対象読者が表示されること" do
     @post.update!(purpose: "Solid Queue の導入手順を伝えたい", target_audience: "Rails 初心者")
 

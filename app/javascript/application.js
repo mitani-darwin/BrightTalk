@@ -68,11 +68,13 @@ import CodeEditorController from "./controllers/code_editor_controller"
 import VideoPlayerController from "./controllers/video_player_controller"
 import FlatpickrController from "./controllers/flatpickr_controller"
 import MobileNavController from "./controllers/mobile_nav_controller"
+import InfiniteScrollController from "./controllers/infinite_scroll_controller"
 
 application.register("code-editor", CodeEditorController)
 application.register("video-player", VideoPlayerController)
 application.register("flatpickr", FlatpickrController)
 application.register("mobile-nav", MobileNavController)
+application.register("infinite-scroll", InfiniteScrollController)
 
 console.log('Application loaded with esbuild (CodeMirror dynamic)')
 

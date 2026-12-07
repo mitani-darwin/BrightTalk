@@ -53,10 +53,23 @@
   <% end %>
 
   <% if posts.any? %>
-    <div class="grid gap-5 md:grid-cols-2">
-      <% posts.each do |post| %>
-        <%= render "posts/post_card", post: post %>
+    <%# スクロールで次のページを読み込んで、カードを追加していく（ページ送りは出さない） %>
+    <% next_url = path_to_next_page(@posts) %>
+    <div data-controller="infinite-scroll" data-infinite-scroll-next-url-value="<%= next_url %>">
+      <div class="grid gap-5 md:grid-cols-2" data-infinite-scroll-target="entries">
+        <% posts.each do |post| %>
+          <%= render "posts/post_card", post: post %>
+        <% end %>
+      </div>
+
+      <% if next_url %>
+        <div class="flex justify-center pt-8" data-infinite-scroll-target="sentinel">
+          <%= link_to "もっと見る", next_url,
+                      data: { action: "infinite-scroll#load", turbo: false },
+                      class: "rounded-full border border-slate-200 bg-white px-6 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-900" %>
+        </div>
       <% end %>
+      <p class="hidden pt-4 text-center text-sm text-slate-500" role="status" aria-live="polite" data-infinite-scroll-target="status"></p>
     </div>
   <% elsif featured_post.nil? %>
     <% if filtered %>
@@ -68,10 +81,6 @@
       <%= render "shared/empty_state" %>
     <% end %>
   <% end %>
-
-  <div class="flex justify-center pt-2">
-    <%= render "shared/pagination", collection: @posts %>
-  </div>
 
   <% popular_tags = Tag.joins(:post_tags).group(:id).order(Arel.sql("COUNT(post_tags.id) DESC")).limit(16).to_a %>
   <% if popular_tags.any? %>
