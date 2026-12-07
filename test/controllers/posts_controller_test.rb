@@ -129,7 +129,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
         post: {
           title: "タイトル",
           content: "",
-          purpose: "あ" * 201,
+          purpose: "あ" * 501,
           target_audience: "読者",
           category_id: @category.id,
           post_type_id: post_types(:tutorial).id
@@ -139,7 +139,7 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select "[role=alert] li", text: "本文を入力してください"
-    assert_select "[role=alert] li", text: /投稿の目的は200文字以内/
+    assert_select "[role=alert] li", text: /投稿の目的は500文字以内/
     assert_no_match "必須項目を入力または選択してください", response.body
   end
 

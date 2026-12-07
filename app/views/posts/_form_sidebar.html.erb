@@ -31,7 +31,7 @@
         <% end %>
         <%= form.text_area :purpose,
                            required: true,
-                           maxlength: 200,
+                           maxlength: 500,
                            rows: 2,
                            class: "#{input_base} resize-y #{post.errors[:purpose].any? ? input_error : ''}",
                            placeholder: "例: ○○○を分かりやすく説明したい" %>
