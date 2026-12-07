@@ -26,14 +26,14 @@
     <%= link_to post_title(post), post, class: "transition after:absolute after:inset-0 after:content-[''] group-hover:text-brand-800 focus-visible:outline-none" %>
   </h2>
 
-  <%# 目的は1行に省略し、対象読者は記載された内容をすべて、1行1項目で表示する %>
+  <%# 目的と対象読者は記載された内容をすべて表示する（目的は改行も含めて、対象読者は1行1項目で） %>
   <% audience_lines = post_target_audience_lines(post) %>
   <% if post.purpose.present? || audience_lines.any? %>
     <dl class="space-y-1.5 text-sm text-slate-700">
       <% if post.purpose.present? %>
         <div class="flex min-w-0 items-baseline gap-2">
           <dt class="w-[4.5rem] shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-center text-[10px] font-semibold tracking-[0.1em] text-brand-800">目的</dt>
-          <dd class="line-clamp-1"><%= post.purpose %></dd>
+          <dd class="min-w-0 whitespace-pre-line break-words"><%= post.purpose.strip %></dd>
         </div>
       <% end %>
       <% if audience_lines.any? %>
