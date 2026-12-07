@@ -42,12 +42,13 @@
         <%= form.label :target_audience, class: label_class do %>
           対象読者<%= publish_required %>
         <% end %>
-        <%= form.text_field :target_audience,
-                            required: true,
-                            maxlength: 100,
-                            class: "#{input_base} #{post.errors[:target_audience].any? ? input_error : ''}",
-                            placeholder: "例: このサイトに訪れた人" %>
-        <p class="<%= help_text %>">どのような読者に向けた内容かを記入してください。</p>
+        <%= form.text_area :target_audience,
+                           required: true,
+                           maxlength: 500,
+                           rows: 3,
+                           class: "#{input_base} resize-y #{post.errors[:target_audience].any? ? input_error : ''}",
+                           placeholder: "例: このサイトに訪れた人" %>
+        <p class="<%= help_text %>">どのような読者に向けた内容かを記入してください。複数ある場合は1行に1つずつ書けます。</p>
       </div>
 
       <div>

@@ -57,4 +57,22 @@ class PostsHelperTest < ActionView::TestCase
 
     assert_equal %w[環境構築 コマンド エラー対処], post_key_point_items(@post)
   end
+
+  test "対象読者を改行ごとに分けること" do
+    @post.target_audience = "・初心者\r\n・学び直したい人\n\n"
+
+    assert_equal %w[・初心者 ・学び直したい人], post_target_audience_lines(@post)
+  end
+
+  test "空白と「・」で区切られた対象読者も項目ごとに分けること" do
+    @post.target_audience = "・2-1を学んだ人 ・privateの理由が分からない人 ・getter/setterを作りすぎる人"
+
+    assert_equal %w[・2-1を学んだ人 ・privateの理由が分からない人 ・getter/setterを作りすぎる人], post_target_audience_lines(@post)
+  end
+
+  test "語の途中の「・」では区切らないこと" do
+    @post.target_audience = "Java・Rubyを学ぶ人"
+
+    assert_equal %w[Java・Rubyを学ぶ人], post_target_audience_lines(@post)
+  end
 end
