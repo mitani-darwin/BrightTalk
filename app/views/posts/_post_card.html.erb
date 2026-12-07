@@ -26,14 +26,24 @@
     <%= link_to post_title(post), post, class: "transition after:absolute after:inset-0 after:content-[''] group-hover:text-brand-800 focus-visible:outline-none" %>
   </h2>
 
-  <%# 目的は1行に省略し、対象読者は記載された内容をすべて（改行も含めて）表示する %>
-  <% details = { "目的" => [post.purpose, "line-clamp-1"], "対象読者" => [post.target_audience, "min-w-0 whitespace-pre-line break-words"] }.select { |_, (value, _)| value.present? } %>
-  <% if details.any? %>
+  <%# 目的は1行に省略し、対象読者は記載された内容をすべて、1行1項目で表示する %>
+  <% audience_lines = post_target_audience_lines(post) %>
+  <% if post.purpose.present? || audience_lines.any? %>
     <dl class="space-y-1.5 text-sm text-slate-700">
-      <% details.each do |label, (value, value_class)| %>
+      <% if post.purpose.present? %>
         <div class="flex min-w-0 items-baseline gap-2">
-          <dt class="w-[4.5rem] shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-center text-[10px] font-semibold tracking-[0.1em] text-brand-800"><%= label %></dt>
-          <dd class="<%= value_class %>"><%= value %></dd>
+          <dt class="w-[4.5rem] shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-center text-[10px] font-semibold tracking-[0.1em] text-brand-800">目的</dt>
+          <dd class="line-clamp-1"><%= post.purpose %></dd>
+        </div>
+      <% end %>
+      <% if audience_lines.any? %>
+        <div class="flex min-w-0 items-baseline gap-2">
+          <dt class="w-[4.5rem] shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-center text-[10px] font-semibold tracking-[0.1em] text-brand-800">対象読者</dt>
+          <dd class="min-w-0 space-y-0.5 break-words">
+            <% audience_lines.each do |line| %>
+              <span class="block"><%= line %></span>
+            <% end %>
+          </dd>
         </div>
       <% end %>
     </dl>

@@ -76,6 +76,12 @@ module PostsHelper
     post.key_points.to_s.lines.map { |line| line.strip.sub(/\A(?:[-*・●]|\d+[.)．、])\s*/, "") }.reject(&:blank?)
   end
 
+  # 対象読者を1行1項目に分ける。改行のほか、1行の入力欄で「 ・」区切りに
+  # なってしまった既存の記事も、「・」の手前で区切って項目ごとに表示する。
+  def post_target_audience_lines(post)
+    post.target_audience.to_s.lines.flat_map { |line| line.split(/\s+(?=・)/) }.map(&:strip).reject(&:blank?)
+  end
+
   def post_body_html(post)
     html = if post.respond_to?(:body_html) && post.body_html.present?
       post.body_html

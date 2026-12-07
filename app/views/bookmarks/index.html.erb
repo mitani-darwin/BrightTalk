@@ -79,9 +79,14 @@
             </div>
             <div>
               <span class="block text-xs font-semibold uppercase tracking-wide text-slate-400">対象読者</span>
-              <%# 対象読者は省略せず、記載された内容をすべて（改行も含めて）表示する %>
-              <% if post.target_audience.present? %>
-                <span class="mt-1 block whitespace-pre-line break-words text-sm text-slate-700"><%= post.target_audience %></span>
+              <%# 対象読者は省略せず、記載された内容をすべて、1行1項目で表示する %>
+              <% audience_lines = post_target_audience_lines(post) %>
+              <% if audience_lines.any? %>
+                <span class="mt-1 block space-y-0.5 break-words text-sm text-slate-700">
+                  <% audience_lines.each do |line| %>
+                    <span class="block"><%= line %></span>
+                  <% end %>
+                </span>
               <% else %>
                 <span class="mt-1 block text-sm text-slate-400">未設定</span>
               <% end %>
