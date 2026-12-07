@@ -264,17 +264,8 @@
           </h2>
           <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             <% @related_posts.first(3).each do |related| %>
-              <% related_image = post_thumbnail_url(related) %>
+              <%# 関連記事はサムネイル画像を出さず、カテゴリーとタイトルだけを表示する %>
               <%= link_to post_path(related), class: "group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" do %>
-                <div class="aspect-[16/9] overflow-hidden bg-slate-100">
-                  <% if related_image.present? %>
-                    <%= image_tag related_image, alt: "", class: "h-full w-full object-cover transition duration-300 group-hover:scale-105" %>
-                  <% else %>
-                    <div class="flex h-full items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900">
-                      <span class="font-mincho text-2xl text-brand-300/70">B</span>
-                    </div>
-                  <% end %>
-                </div>
                 <div class="flex flex-1 flex-col p-4">
                   <% if related.category.present? %>
                     <span class="text-[10px] font-semibold tracking-[0.15em] text-brand-700"><%= related.category.full_name %></span>

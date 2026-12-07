@@ -95,6 +95,21 @@ class PostsControllerTest < ActionDispatch::IntegrationTest
     assert_match @post.content, response.body
   end
 
+  test "関連記事はサムネイル画像を出さず、タイトルだけを表示すること" do
+    related = Post.create!(user: @user, category: @post.category, post_type: post_types(:tutorial),
+                           title: "関連する記事", content: "本文", purpose: "目的", target_audience: "読者",
+                           status: :published)
+    related.images.attach(io: StringIO.new("fake"), filename: "thumb.png", content_type: "image/png")
+
+    get post_path(@post)
+
+    assert_response :success
+    assert_select "section", text: /関連記事/ do
+      assert_select "a[href=?]", post_path(related), text: /関連する記事/
+      assert_select "img", false
+    end
+  end
+
   test "投稿詳細に要点・目次・著者を表示し、削除はJSなしでも動くフォームであること" do
     @post.update!(user: @user, key_points: "1. 要点A\n2. 要点B",
                   content: "## 見出し1\n\n本文\n\n## 見出し2\n\n本文")
